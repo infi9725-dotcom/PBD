@@ -1,0 +1,2244 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="https://iili.io/FZvprnyj.png">
+    <title>PBD SDN 22 Tanah Keras</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Chart.js for Data Visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <!-- SheetJS (XLSX) for Reading & Exporting Excel Files -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html {
+            font-size: 12.8px; /* Skala tampilan ~80% dari default 16px */
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f8fafc;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Animasi Halus Bergaya iOS (Spring Cubic-Bezier) */
+        @keyframes iosFadeSlideUp {
+            0% { opacity: 0; transform: translateY(14px) scale(0.985); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes iosModalPop {
+            0% { opacity: 0; transform: scale(0.92); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        @keyframes iosFadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+        .tab-section:not(.hidden) {
+            animation: iosFadeSlideUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        [id$="Modal"].flex {
+            animation: iosFadeIn 0.22s ease-out both;
+        }
+        [id$="Modal"].flex > div {
+            animation: iosModalPop 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        #loginScreen:not(.hidden) {
+            animation: iosFadeIn 0.35s ease-out both;
+        }
+        button, .nav-item {
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+        }
+        button:active {
+            transform: scale(0.96);
+        }
+        #sidebar {
+            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        }
+
+        @media print {
+            html { font-size: 13px !important; }
+            body { background-color: #ffffff !important; }
+            .no-print { display: none !important; }
+            .print-full { margin-left: 0 !important; padding: 0 !important; }
+            .report-page-break { page-break-before: always; }
+            .avoid-break { break-inside: avoid; }
+            #laporanDocumentPaper { box-shadow: none !important; border: none !important; padding: 0 !important; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased overflow-x-hidden">
+
+    <!-- ========================================================= -->
+    <!-- LOGIN OVERLAY (2 LAYAR / SPLIT-SCREEN)                    -->
+    <!-- ========================================================= -->
+    <div id="loginScreen" class="fixed inset-0 z-[100] flex flex-col lg:flex-row bg-white overflow-y-auto no-print">
+        <!-- Layar Kiri: Motivasi BOSP -->
+        <div class="lg:w-1/2 bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-900 text-white p-8 sm:p-12 lg:p-16 flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute -top-24 -left-24 w-72 h-72 bg-blue-500/20 rounded-full blur-3xl"></div>
+            <div class="absolute -bottom-24 -right-24 w-80 h-80 bg-indigo-500/20 rounded-full blur-3xl"></div>
+
+            <div class="relative z-10 flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-white p-1 flex items-center justify-center shadow-lg overflow-hidden shrink-0">
+                    <img src="https://iili.io/FZvprnyj.png" alt="Logo SDN 22 Tanah Keras" class="w-full h-full object-contain">
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg tracking-tight leading-tight">PBD SDN 22 Tanah Keras</h1>
+                    <p class="text-xs text-blue-200">Rapor Pendidikan &rarr; RKJM &rarr; RKT &rarr; ARKAS</p>
+                </div>
+            </div>
+
+            <div class="relative z-10 my-10 lg:my-0 space-y-5 max-w-lg">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-blue-200">
+                    <i class="fa-solid fa-award"></i> Inspirasi Pengelolaan BOSP
+                </span>
+                <blockquote class="text-2xl sm:text-3xl font-extrabold leading-snug tracking-tight">
+                    “Setiap rupiah dana BOSP yang direncanakan berbasis data adalah investasi terbaik untuk masa depan peserta didik.”
+                </blockquote>
+                <p class="text-sm text-blue-100/90 leading-relaxed">
+                    Transparansi, akuntabilitas, dan ketepatan sasaran adalah kunci. Jadikan Rapor Pendidikan sebagai kompas dalam menyusun RKJM, RKT, dan ARKAS yang berdampak nyata bagi peningkatan mutu pembelajaran di satuan pendidikan.
+                </p>
+                <div class="grid grid-cols-3 gap-3 pt-2">
+                    <div class="p-3 rounded-xl bg-white/10 border border-white/10">
+                        <p class="font-bold text-sm text-white">Transparan</p>
+                        <p class="text-[11px] text-blue-200 mt-0.5">Terbuka &amp; jelas</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-white/10 border border-white/10">
+                        <p class="font-bold text-sm text-white">Akuntabel</p>
+                        <p class="text-[11px] text-blue-200 mt-0.5">Tepat sasaran</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-white/10 border border-white/10">
+                        <p class="font-bold text-sm text-white">Berkualitas</p>
+                        <p class="text-[11px] text-blue-200 mt-0.5">Berbasis data</p>
+                    </div>
+                </div>
+            </div>
+
+            <p class="relative z-10 text-xs text-blue-200/70">&copy; 2026 PBD &bull; Perencanaan Berbasis Data Satuan Pendidikan SDN 22 Tanah Keras</p>
+        </div>
+
+        <!-- Layar Kanan: Form Login -->
+        <div class="lg:w-1/2 flex items-center justify-center p-6 sm:p-12 bg-slate-50">
+            <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-200/80 p-7 sm:p-9 space-y-6">
+                <div class="space-y-1">
+                    <h2 class="text-2xl font-extrabold text-slate-900">Selamat Datang</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Silakan masuk menggunakan akun satuan pendidikan Anda untuk mengakses PBD.</p>
+                </div>
+
+                <div id="loginErrorBox" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-center gap-2">
+                    <i class="fa-solid fa-circle-exclamation shrink-0"></i>
+                    <span id="loginErrorText">Username atau sandi tidak sesuai.</span>
+                </div>
+
+                <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Username</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-school text-slate-400 text-sm absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="loginUsername" required placeholder="Masukkan username sekolah" class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Sandi</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-lock text-slate-400 text-sm absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="password" id="loginPassword" required placeholder="Masukkan sandi" class="w-full pl-10 pr-10 py-2.5 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                            <button type="button" onclick="togglePasswordVisibility()" class="p-2 text-slate-400 hover:text-slate-600 absolute right-1 top-1/2 -translate-y-1/2" aria-label="Tampilkan sandi">
+                                <i id="togglePassIcon" class="fa-solid fa-eye text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-right-to-bracket"></i> Masuk ke Aplikasi
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none no-print"></div>
+
+    <!-- Loading Overlay: Mengambil Data Aplikasi dari Google Sheets -->
+    <div id="cloudLoadingOverlay" class="fixed inset-0 z-[120] hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-8 text-center space-y-5">
+            <!-- Circular Progress Ring -->
+            <div class="relative w-28 h-28 mx-auto">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="42" stroke="#eef2f6" stroke-width="8" fill="none"></circle>
+                    <circle id="cloudLoadingRing" cx="50" cy="50" r="42" stroke="#00529c" stroke-width="8" fill="none"
+                        stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89"
+                        style="transition: stroke-dashoffset 0.25s ease-out;"></circle>
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <span id="cloudLoadingPct" class="text-2xl font-extrabold text-slate-900">0%</span>
+                </div>
+            </div>
+
+            <div class="space-y-1.5">
+                <h3 id="cloudLoadingTitle" class="text-lg font-bold text-slate-900">Mengambil Data Aplikasi</h3>
+                <p id="cloudLoadingSubtitle" class="text-xs text-slate-500">Menyinkronkan data...</p>
+            </div>
+
+            <!-- Horizontal Progress Bar -->
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div id="cloudLoadingBar" class="h-full bg-gradient-to-r from-blue-500 to-blue-800 rounded-full transition-all duration-200 ease-out" style="width: 0%"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebarOverlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity no-print"></div>
+
+    <!-- Main Layout Wrapper -->
+    <div class="min-h-screen flex">
+
+        <!-- SIDEBAR -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-slate-900 text-slate-100 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shadow-2xl no-print">
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shadow-lg overflow-hidden shrink-0">
+                        <img src="https://iili.io/FZvprnyj.png" alt="Logo SDN 22 Tanah Keras" class="w-full h-full object-contain">
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-sm tracking-tight text-white leading-tight">PBD SDN 22 Tanah Keras</h1>
+                        <p class="text-[11px] text-slate-400 font-medium">Rapor Pendidikan &rarr; ARKAS</p>
+                    </div>
+                </div>
+                <button onclick="toggleSidebar(false)" class="lg:hidden p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="px-4 py-3 border-b border-slate-800/80 bg-slate-800/40">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <p id="sidebarSchoolName" class="text-xs font-semibold text-white truncate">SDN 22 TANAH KERAS</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">NPSN: <span id="sidebarNpsn">10301884</span> &bull; TA <span id="sidebarYear">2026</span></p>
+                    </div>
+                    <button onclick="openSchoolModal()" title="Edit Profil Sekolah & Pagu BOS" class="p-1.5 text-slate-400 hover:text-blue-400 hover:bg-slate-700/60 rounded-lg transition">
+                        <i class="fa-solid fa-pen-to-square text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1.5">
+                <p class="px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Alur Perencanaan (IRB)</p>
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+                    <i class="fa-solid fa-gauge-high w-5 text-center"></i><span class="flex-1">Dashboard Analisis</span>
+                </button>
+                <button onclick="switchTab('import')" id="nav-import" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+                    <i class="fa-solid fa-file-excel w-5 text-center"></i><span class="flex-1">Impor Excel Rapor</span>
+                </button>
+                <button onclick="switchTab('identifikasi')" id="nav-identifikasi" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+                    <i class="fa-solid fa-magnifying-glass-chart w-5 text-center"></i><span class="flex-1">Identifikasi &amp; Benahi</span>
+                    <span id="badge-rapor" class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-800 text-slate-300">0</span>
+                </button>
+
+                <div class="pt-3 pb-1"><p class="px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Penyusunan Anggaran</p></div>
+                <button onclick="switchTab('rkjm')" id="nav-rkjm" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+                    <i class="fa-solid fa-calendar-days w-5 text-center"></i><span class="flex-1">RKJM</span>
+                    <span id="badge-rkjm" class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-purple-500/20 text-purple-300">0</span>
+                </button>
+                <button onclick="switchTab('rkt')" id="nav-rkt" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+                    <i class="fa-solid fa-clipboard-list w-5 text-center"></i><span class="flex-1">Lembar Kerja RKT</span>
+                    <span id="badge-rkt" class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-blue-500/20 text-blue-300">0</span>
+                </button>
+                <button onclick="switchTab('arkas')" id="nav-arkas" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+                    <i class="fa-solid fa-coins w-5 text-center"></i><span class="flex-1">Lembar Kerja ARKAS</span>
+                    <span id="badge-arkas" class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-500/20 text-emerald-300">0</span>
+                </button>
+
+                <div class="pt-3 pb-1"><p class="px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Output &amp; Dokumen</p></div>
+                <button onclick="switchTab('laporan')" id="nav-laporan" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+                    <i class="fa-solid fa-file-lines w-5 text-center"></i><span class="flex-1">Laporan PBD Lengkap</span>
+                </button>
+                <button onclick="switchTab('export')" id="nav-export" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left">
+                    <i class="fa-solid fa-file-export w-5 text-center"></i><span class="flex-1">RKJM, RKT &amp; ARKAS</span>
+                </button>
+            </nav>
+
+            <div class="p-4 border-t border-slate-800 bg-slate-950/50 space-y-3">
+                <div>
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                        <span class="text-slate-400">Serapan Pagu BOS</span>
+                        <span id="sidebarBudgetPct" class="font-bold text-emerald-400">0%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mb-1.5">
+                        <div id="sidebarBudgetBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <p id="sidebarBudgetText" class="text-[11px] text-slate-400 truncate">Rp 0 / Rp 0</p>
+                </div>
+                <button onclick="handleLogout()" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-rose-600/90 text-slate-300 hover:text-white text-xs font-semibold transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-from-bracket"></i> Keluar
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <div class="flex-1 flex flex-col min-w-0 lg:ml-72 print-full">
+            <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4 no-print">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button onclick="toggleSidebar(true)" class="lg:hidden p-2.5 -ml-2 text-slate-600 hover:bg-slate-100 rounded-xl transition">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                    <div class="min-w-0">
+                        <h2 id="pageTitle" class="text-lg sm:text-xl font-bold text-slate-900 truncate">Dashboard Analisis Rapor Pendidikan</h2>
+                        <p id="pageSubtitle" class="text-xs text-slate-500 hidden sm:block truncate">Ringkasan capaian indikator prioritas, akar masalah, dan proyeksi anggaran ARKAS.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <span id="cloudSyncBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                        <i id="cloudSyncIcon" class="fa-solid fa-cloud text-slate-400"></i>
+                        <span id="cloudSyncText">Lokal</span>
+                    </span>
+                    <button onclick="exportAllToExcel()" class="inline-flex items-center gap-2 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition">
+                        <i class="fa-solid fa-file-excel"></i><span class="hidden sm:inline">Unduh Excel ARKAS</span>
+                    </button>
+                    <button onclick="openSchoolModal()" class="p-2.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition border border-slate-200" title="Pengaturan Sekolah & Pagu">
+                        <i class="fa-solid fa-sliders"></i>
+                    </button>
+                </div>
+            </header>
+
+            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+
+                <!-- TAB 1: DASHBOARD -->
+                <section id="tab-dashboard" class="tab-section space-y-6">
+                    <div id="emptyDataNotice" class="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl p-5 sm:p-6 text-white shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0"><i class="fa-solid fa-file-arrow-up text-xl"></i></div>
+                            <div>
+                                <h3 class="font-bold text-base sm:text-lg">Mulai Analisis Rapor Pendidikan Sekolah Anda</h3>
+                                <p class="text-xs sm:text-sm text-blue-100 mt-0.5">Unggah file Excel Rapor Pendidikan (<code>.xlsx</code>/<code>.xls</code>/<code>.csv</code>) untuk menganalisis capaian indikator, akar masalah, RKJM, RKT, ARKAS, dan Laporan PBD.</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <button onclick="openSchoolModal()" class="px-4 py-2.5 bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold rounded-xl transition inline-flex items-center gap-1.5"><i class="fa-solid fa-school"></i> Atur Profil Sekolah</button>
+                            <button onclick="switchTab('import')" class="px-4 py-2.5 bg-white text-blue-700 hover:bg-blue-50 text-xs sm:text-sm font-bold rounded-xl shadow-sm transition inline-flex items-center gap-1.5"><i class="fa-solid fa-file-excel"></i> Impor Excel Rapor</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Rata-Rata Skor</span>
+                                <span id="kpiAvgDelta" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">-</span>
+                            </div>
+                            <p id="kpiAvgScore" class="text-3xl font-extrabold text-slate-900 mt-2">-</p>
+                            <p class="text-xs text-slate-500 mt-1">Dari <strong id="kpiTotalIndikator">0</strong> indikator unik</p>
+                        </div>
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Indikator Prioritas</span>
+                                <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-triangle-exclamation text-sm"></i></span>
+                            </div>
+                            <p id="kpiPriorityCount" class="text-3xl font-extrabold text-amber-600 mt-2">0</p>
+                            <p class="text-xs text-slate-500 mt-1">Berstatus <strong>Kurang / Sedang</strong></p>
+                        </div>
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Program RKT</span>
+                                <span id="kpiRktBerbiaya" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">0 Berbiaya</span>
+                            </div>
+                            <p id="kpiRktCount" class="text-3xl font-extrabold text-blue-700 mt-2">0</p>
+                            <p class="text-xs text-slate-500 mt-1">Rencana kegiatan benahi tahunan</p>
+                        </div>
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Total Rencana ARKAS</span>
+                                <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-coins text-sm"></i></span>
+                            </div>
+                            <p id="kpiTotalArkas" class="text-2xl font-extrabold text-emerald-700 mt-2 truncate">Rp 0</p>
+                            <p class="text-xs text-slate-500 mt-1">Sisa Pagu: <strong id="kpiSisaPagu">Rp 0</strong></p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                        <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+                            <div class="mb-4">
+                                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Perbandingan Skor Indikator</h3>
+                                <p class="text-xs text-slate-500">Capaian Tahun Lalu vs Tahun Ini (maks. 12 indikator utama)</p>
+                            </div>
+                            <div class="relative h-64 sm:h-72 w-full"><canvas id="scoreBarChart"></canvas></div>
+                        </div>
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col">
+                            <div class="mb-4">
+                                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Distribusi Label Capaian</h3>
+                                <p class="text-xs text-slate-500">Proporsi status Baik, Sedang, dan Kurang</p>
+                            </div>
+                            <div class="relative flex-1 min-h-[240px] w-full flex items-center justify-center"><canvas id="statusDoughnutChart"></canvas></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Indikator Prioritas Benahi (Skor Terendah)</h3>
+                                <p class="text-xs text-slate-500">Pilih indikator yang paling mendesak untuk dimasukkan ke RKJM atau RKT.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="autoGenerateRkjmFromRapor()" class="px-3 py-2 bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-semibold rounded-xl transition inline-flex items-center gap-1.5"><i class="fa-solid fa-calendar-days"></i> Auto-Susun RKJM</button>
+                                <button onclick="autoGenerateRktFromPriorities()" class="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-xs transition inline-flex items-center gap-1.5"><i class="fa-solid fa-wand-magic-sparkles"></i> Auto-Buat RKT</button>
+                                <button onclick="switchTab('identifikasi')" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">Lihat Semua &rarr;</button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                                        <th class="py-3 px-4 font-semibold">Indikator</th>
+                                        <th class="py-3 px-4 font-semibold text-center">Skor &amp; Delta</th>
+                                        <th class="py-3 px-4 font-semibold text-center">Capaian</th>
+                                        <th class="py-3 px-4 font-semibold">Akar Masalah</th>
+                                        <th class="py-3 px-4 font-semibold text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboardPriorityTable" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 2: IMPORT EXCEL -->
+                <section id="tab-import" class="tab-section hidden space-y-5">
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-base">Unggah File Excel Rapor Pendidikan</h3>
+                                <p class="text-xs text-slate-500 mt-1">Mendukung unduhan resmi Rapor Pendidikan multi-sheet (<em>Laporan Rapor</em>, <em>Rekomendasi Prioritas</em>, <em>Rekomendasi Keseluruhan</em>) maupun format CSV.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="downloadBlankTemplate()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl transition inline-flex items-center gap-1.5"><i class="fa-solid fa-download"></i> Template Kosong</button>
+                                <button onclick="confirmClearAllData()" class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold rounded-xl transition inline-flex items-center gap-1.5"><i class="fa-solid fa-trash-can"></i> Kosongkan Semua Data</button>
+                            </div>
+                        </div>
+
+                        <label id="dropZone" for="excelFileInput" class="block border-2 border-dashed border-slate-300 hover:border-blue-500 hover:bg-blue-50/40 rounded-2xl p-8 sm:p-10 text-center cursor-pointer transition-all">
+                            <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" onchange="handleFileSelect(event)" class="hidden">
+                            <div class="w-14 h-14 mx-auto rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-3"><i class="fa-solid fa-file-excel text-2xl"></i></div>
+                            <p class="font-bold text-slate-800 text-sm sm:text-base">Klik untuk memilih file Excel atau seret &amp; lepas ke sini</p>
+                            <p class="text-xs text-slate-500 mt-1">Format didukung: <code>.xlsx</code>, <code>.xls</code>, <code>.csv</code></p>
+                        </label>
+
+                        <div id="sheetSelectorBox" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <i class="fa-solid fa-file-circle-check text-emerald-600 text-lg shrink-0"></i>
+                                    <div class="min-w-0">
+                                        <p class="text-xs text-slate-500">File dimuat:</p>
+                                        <p id="loadedFileName" class="text-sm font-bold text-slate-900 truncate">-</p>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <select id="sheetSelect" onchange="parseSelectedSheet()" class="px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl font-medium text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none max-w-xs"></select>
+                                    <button type="button" onclick="toggleColumnMappingBox()" class="px-3 py-2 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold rounded-xl transition inline-flex items-center gap-1.5"><i class="fa-solid fa-table-columns"></i> Cek Kolom</button>
+                                </div>
+                            </div>
+
+                            <div id="crossSheetStatus" class="hidden px-3.5 py-2.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-800 flex items-start gap-2">
+                                <i class="fa-solid fa-circle-info mt-0.5 shrink-0"></i>
+                                <span id="crossSheetStatusText"></span>
+                            </div>
+
+                            <div id="columnMappingBox" class="hidden pt-3 border-t border-slate-200 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <p class="text-xs font-bold text-slate-700">Pemetaan Kolom Manual (Mode Sheet Tunggal)</p>
+                                    <span id="detectedHeaderRowInfo" class="text-[11px] font-medium text-slate-500"></span>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                                    <div><label class="block font-semibold text-slate-600 mb-1">Kolom Indikator</label><select id="mapColIndikator" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg"></select></div>
+                                    <div><label class="block font-semibold text-slate-600 mb-1">Skor Tahun Ini</label><select id="mapColSkorIni" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg"></select></div>
+                                    <div><label class="block font-semibold text-slate-600 mb-1">Skor Tahun Lalu</label><select id="mapColSkorLalu" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg"></select></div>
+                                    <div><label class="block font-semibold text-slate-600 mb-1">Perubahan Skor (Delta)</label><select id="mapColDelta" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg"></select></div>
+                                    <div><label class="block font-semibold text-slate-600 mb-1">Label Capaian</label><select id="mapColCapaian" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg"></select></div>
+                                    <div><label class="block font-semibold text-slate-600 mb-1">Akar Masalah</label><select id="mapColAkar" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg"></select></div>
+                                    <div><label class="block font-semibold text-slate-600 mb-1">Kegiatan Benahi</label><select id="mapColBenahi" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg"></select></div>
+                                    <div><label class="block font-semibold text-slate-600 mb-1">Inspirasi Benahi</label><select id="mapColInspirasi" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg"></select></div>
+                                    <div><label class="block font-semibold text-slate-600 mb-1">Padanan Kegiatan ARKAS</label><select id="mapColArkas" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg"></select></div>
+                                </div>
+                                <div class="flex justify-end"><button type="button" onclick="applyManualColumnMapping()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl transition">Terapkan Pemetaan Kolom</button></div>
+                            </div>
+                        </div>
+
+                        <div id="importPreviewBox" class="hidden space-y-3">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <h4 class="font-bold text-slate-900 text-sm">Pratinjau Hasil Pembacaan (<span id="previewRowCount">0</span> baris)</h4>
+                                    <p class="text-xs text-slate-500">Menampilkan hingga 35 baris pertama. Klik tombol di kanan untuk menerapkan seluruh data ke aplikasi.</p>
+                                </div>
+                                <button onclick="confirmImportData()" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-md transition inline-flex items-center gap-2 shrink-0"><i class="fa-solid fa-check-double"></i> Terapkan ke Analisis</button>
+                            </div>
+                            <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-96 overflow-y-auto">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead class="bg-slate-100 text-slate-600 sticky top-0">
+                                        <tr>
+                                            <th class="py-2.5 px-3 font-semibold">Kode</th>
+                                            <th class="py-2.5 px-3 font-semibold">Indikator</th>
+                                            <th class="py-2.5 px-3 font-semibold text-center">Skor / Delta</th>
+                                            <th class="py-2.5 px-3 font-semibold">Capaian</th>
+                                            <th class="py-2.5 px-3 font-semibold">Akar Masalah</th>
+                                            <th class="py-2.5 px-3 font-semibold">Kegiatan &amp; Inspirasi Benahi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="importPreviewBody" class="divide-y divide-slate-100"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 3: IDENTIFIKASI & BENAHI -->
+                <section id="tab-identifikasi" class="tab-section hidden space-y-5">
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs"><p class="text-[11px] font-semibold text-slate-500 uppercase">Total Baris Analisis</p><p id="statIdTotal" class="text-2xl font-extrabold text-slate-900 mt-1">0</p></div>
+                        <div class="bg-white rounded-2xl p-4 border border-emerald-200/80 shadow-xs"><p class="text-[11px] font-semibold text-emerald-600 uppercase">Capaian Baik</p><p id="statIdBaik" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p></div>
+                        <div class="bg-white rounded-2xl p-4 border border-amber-200/80 shadow-xs"><p class="text-[11px] font-semibold text-amber-600 uppercase">Capaian Sedang</p><p id="statIdSedang" class="text-2xl font-extrabold text-amber-600 mt-1">0</p></div>
+                        <div class="bg-white rounded-2xl p-4 border border-rose-200/80 shadow-xs"><p class="text-[11px] font-semibold text-rose-600 uppercase">Capaian Kurang</p><p id="statIdKurang" class="text-2xl font-extrabold text-rose-600 mt-1">0</p></div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
+                            <div class="relative flex-1 max-w-md">
+                                <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="searchRaporInput" oninput="renderIdentifikasiTable()" placeholder="Cari indikator, kode, akar masalah, atau benahi..." class="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                            </div>
+                            <select id="filterStatusSelect" onchange="renderIdentifikasiTable()" class="px-3.5 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-white font-medium text-slate-700 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                <option value="ALL">Semua Capaian</option>
+                                <option value="Kurang">Prioritas: Kurang</option>
+                                <option value="Sedang">Prioritas: Sedang</option>
+                                <option value="Baik">Capaian: Baik</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="autoGenerateRkjmFromRapor()" class="px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition inline-flex items-center gap-1.5"><i class="fa-solid fa-calendar-days"></i> Auto-Susun RKJM</button>
+                            <button onclick="autoGenerateRktFromPriorities()" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition inline-flex items-center gap-1.5"><i class="fa-solid fa-wand-magic-sparkles"></i> Auto-Buat RKT (Prioritas)</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                                        <th class="py-3.5 px-4 font-semibold">Kode &amp; Indikator</th>
+                                        <th class="py-3.5 px-4 font-semibold text-center">Skor &amp; Delta</th>
+                                        <th class="py-3.5 px-4 font-semibold text-center">Capaian</th>
+                                        <th class="py-3.5 px-4 font-semibold">Akar Masalah</th>
+                                        <th class="py-3.5 px-4 font-semibold">Kegiatan &amp; Inspirasi Benahi</th>
+                                        <th class="py-3.5 px-4 font-semibold text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="identifikasiTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 4: RKJM -->
+                <section id="tab-rkjm" class="tab-section hidden space-y-5">
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 class="font-bold text-slate-900 text-base">Rencana Kerja Jangka Menengah (RKJM)</h3>
+                                <span id="rkjmPeriodeBadge" class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-700 text-xs font-bold">2026 - 2029</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">Susun target capaian strategis 4 tahunan dari hasil Rapor Pendidikan dan turunkan program Tahun ke-1 langsung ke Lembar Kerja RKT.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="autoGenerateRkjmFromRapor()" class="px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition inline-flex items-center gap-1.5"><i class="fa-solid fa-wand-magic-sparkles"></i> Auto-Susun RKJM</button>
+                            <button onclick="syncRkjmToRkt()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition inline-flex items-center gap-1.5"><i class="fa-solid fa-arrows-rotate"></i> Turunkan ke RKT</button>
+                            <button onclick="openRkjmModal()" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition inline-flex items-center gap-1.5"><i class="fa-solid fa-plus"></i> Tambah Program RKJM</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs"><p class="text-[11px] font-semibold text-slate-500 uppercase">Total Program Strategis</p><p id="rkjmKpiCount" class="text-2xl font-extrabold text-slate-900 mt-1">0</p></div>
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs"><p class="text-[11px] font-semibold text-purple-600 uppercase">Estimasi Anggaran 4 Tahun</p><p id="rkjmKpiBudget" class="text-2xl font-extrabold text-purple-700 mt-1">Rp 0</p></div>
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs"><p class="text-[11px] font-semibold text-emerald-600 uppercase">Rata-Rata Target Skor Tahun 4</p><p id="rkjmKpiTarget4" class="text-2xl font-extrabold text-emerald-700 mt-1">-</p></div>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                                        <th class="py-3.5 px-3 font-semibold w-10 text-center">No</th>
+                                        <th class="py-3.5 px-3 font-semibold">Standar &amp; Indikator</th>
+                                        <th class="py-3.5 px-3 font-semibold">Program Strategis (Benahi)</th>
+                                        <th class="py-3.5 px-3 font-semibold text-center">Kondisi Awal</th>
+                                        <th id="rkjmTh1" class="py-3.5 px-2.5 font-semibold text-center">Th 1</th>
+                                        <th id="rkjmTh2" class="py-3.5 px-2.5 font-semibold text-center">Th 2</th>
+                                        <th id="rkjmTh3" class="py-3.5 px-2.5 font-semibold text-center">Th 3</th>
+                                        <th id="rkjmTh4" class="py-3.5 px-2.5 font-semibold text-center">Th 4</th>
+                                        <th class="py-3.5 px-3 font-semibold text-right">Est. Biaya (4 Th)</th>
+                                        <th class="py-3.5 px-3 font-semibold text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rkjmTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 5: RKT -->
+                <section id="tab-rkt" class="tab-section hidden space-y-5">
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base">Lembar Kerja Rencana Kerja Tahunan (RKT)</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Kelola program benahi sekolah. Tandai <strong>"Butuh Biaya: Ya"</strong> untuk memindahkan kegiatan ke Lembar Kerja ARKAS.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="syncRktToArkas()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition inline-flex items-center gap-1.5"><i class="fa-solid fa-arrows-rotate"></i> Sinkronkan ke ARKAS</button>
+                            <button onclick="openRktModal()" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition inline-flex items-center gap-1.5"><i class="fa-solid fa-plus"></i> Tambah Baris RKT</button>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                                        <th class="py-3.5 px-4 font-semibold w-12 text-center">No</th>
+                                        <th class="py-3.5 px-4 font-semibold">Identifikasi Masalah</th>
+                                        <th class="py-3.5 px-4 font-semibold">Akar Masalah</th>
+                                        <th class="py-3.5 px-4 font-semibold">Kegiatan Benahi</th>
+                                        <th class="py-3.5 px-4 font-semibold">Penjelasan Implementasi</th>
+                                        <th class="py-3.5 px-4 font-semibold text-center">Biaya?</th>
+                                        <th class="py-3.5 px-4 font-semibold text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rktTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 6: ARKAS -->
+                <section id="tab-arkas" class="tab-section hidden space-y-5">
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-base">Kontrol Pagu Dana BOS &amp; Rincian ARKAS</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Pantau kesesuaian rencana anggaran kegiatan sekolah terhadap total Pagu Dana BOS tahun berjalan.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="openSchoolModal()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl transition inline-flex items-center gap-1.5"><i class="fa-solid fa-wallet"></i> Atur Pagu BOS</button>
+                                <button onclick="syncRktToArkas()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition inline-flex items-center gap-1.5"><i class="fa-solid fa-arrows-rotate"></i> Tarik dari RKT</button>
+                                <button onclick="openArkasModal()" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition inline-flex items-center gap-1.5"><i class="fa-solid fa-plus"></i> Tambah Rincian ARKAS</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80"><p class="text-[11px] font-semibold text-slate-500 uppercase">Pagu Dana BOS</p><p id="arkasPaguDisplay" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">Rp 0</p></div>
+                            <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200/80"><p class="text-[11px] font-semibold text-blue-600 uppercase">Total Rencana ARKAS</p><p id="arkasTotalDisplay" class="text-lg sm:text-xl font-extrabold text-blue-700 mt-1">Rp 0</p></div>
+                            <div id="arkasSisaBox" class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80"><p class="text-[11px] font-semibold text-emerald-700 uppercase">Sisa Pagu BOS</p><p id="arkasSisaDisplay" class="text-lg sm:text-xl font-extrabold text-emerald-700 mt-1">Rp 0</p></div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between text-xs"><span id="arkasBudgetWarning" class="text-slate-600">Status Anggaran</span><span id="arkasPctLabel" class="font-bold text-slate-800">0%</span></div>
+                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="arkasBudgetBar" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: 0%"></div></div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                                        <th class="py-3.5 px-4 font-semibold w-10 text-center">No</th>
+                                        <th class="py-3.5 px-4 font-semibold">Kegiatan Benahi</th>
+                                        <th class="py-3.5 px-4 font-semibold">Kode &amp; Kegiatan ARKAS</th>
+                                        <th class="py-3.5 px-4 font-semibold">Uraian Barang/Jasa</th>
+                                        <th class="py-3.5 px-4 font-semibold text-center">Bulan</th>
+                                        <th class="py-3.5 px-4 font-semibold text-center">Volume</th>
+                                        <th class="py-3.5 px-4 font-semibold text-right">Harga Satuan</th>
+                                        <th class="py-3.5 px-4 font-semibold text-right">Total</th>
+                                        <th class="py-3.5 px-4 font-semibold text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="arkasTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                                <tfoot>
+                                    <tr class="bg-slate-50 border-t border-slate-200 font-bold text-slate-900">
+                                        <td colspan="7" class="py-3.5 px-4 text-right text-xs uppercase tracking-wider">Grand Total Rencana ARKAS</td>
+                                        <td id="arkasGrandTotalCell" class="py-3.5 px-4 text-right text-sm text-blue-700 whitespace-nowrap">Rp 0</td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 7: LAPORAN PBD LENGKAP -->
+                <section id="tab-laporan" class="tab-section hidden space-y-5">
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4 no-print">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-base">Laporan Perencanaan Berbasis Data (PBD) Lengkap</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Dokumen formal siap cetak (PDF) dan ekspor Microsoft Word (<code>.doc</code>).</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="toggleLaporanEditor()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl transition inline-flex items-center gap-1.5"><i class="fa-solid fa-pen-nib"></i> Edit Narasi &amp; Pengesahan</button>
+                                <button onclick="exportLaporanPbdToWord()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition inline-flex items-center gap-1.5"><i class="fa-solid fa-file-word"></i> Unduh Word (.doc)</button>
+                                <button onclick="printLaporanPbd()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition inline-flex items-center gap-1.5"><i class="fa-solid fa-print"></i> Cetak / Simpan PDF</button>
+                            </div>
+                        </div>
+                        <div id="laporanMetaEditor" class="hidden pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Tempat / Kota Pengesahan</label><input type="text" id="inpLapKota" oninput="saveLaporanMeta()" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl"></div>
+                            <div><label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Pengesahan Dokumen</label><input type="text" id="inpLapTanggal" oninput="saveLaporanMeta()" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl"></div>
+                            <div class="md:col-span-2"><label class="block text-xs font-semibold text-slate-700 mb-1">Kata Pengantar (Opsional)</label><textarea id="inpLapPengantar" rows="2" oninput="saveLaporanMeta()" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl"></textarea></div>
+                            <div class="md:col-span-2"><label class="block text-xs font-semibold text-slate-700 mb-1">Kesimpulan &amp; Rekomendasi (Opsional)</label><textarea id="inpLapKesimpulan" rows="2" oninput="saveLaporanMeta()" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl"></textarea></div>
+                        </div>
+                    </div>
+                    <article id="laporanDocumentPaper" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-10 max-w-5xl mx-auto text-slate-800 space-y-8"></article>
+                </section>
+
+                <!-- TAB 8: EXPORT -->
+                <section id="tab-export" class="tab-section hidden space-y-6">
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900">Ekspor Dokumen RKJM, RKT &amp; Lembar Kerja ARKAS</h3>
+                                <p class="text-sm text-slate-500 mt-1">Unduh hasil analisis dalam format Workbook Excel multi-sheet (4 Sheet).</p>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="switchTab('laporan')" class="px-4 py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-sm font-semibold rounded-xl transition inline-flex items-center gap-2 no-print"><i class="fa-solid fa-file-lines"></i> Buka Laporan PBD</button>
+                                <button onclick="window.print()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition inline-flex items-center gap-2 no-print"><i class="fa-solid fa-print"></i> Cetak / PDF</button>
+                                <button onclick="exportAllToExcel()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-md transition inline-flex items-center gap-2 no-print"><i class="fa-solid fa-file-excel"></i> Unduh Excel</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+                            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2"><span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-700 text-xs font-bold">Sheet 1</span><h4 class="font-bold text-slate-900 text-sm">Analisis Rapor Pendidikan</h4><p class="text-xs font-semibold text-blue-600"><span id="expCountRapor">0</span> Indikator</p></div>
+                            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2"><span class="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-700 text-xs font-bold">Sheet 2</span><h4 class="font-bold text-slate-900 text-sm">Lembar Kerja RKJM</h4><p class="text-xs font-semibold text-purple-600"><span id="expCountRkjm">0</span> Program</p></div>
+                            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2"><span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-bold">Sheet 3</span><h4 class="font-bold text-slate-900 text-sm">Lembar Kerja RKT</h4><p class="text-xs font-semibold text-indigo-600"><span id="expCountRkt">0</span> Program</p></div>
+                            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2"><span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-bold">Sheet 4</span><h4 class="font-bold text-slate-900 text-sm">Lembar Kerja ARKAS</h4><p class="text-xs font-semibold text-emerald-600"><span id="expCountArkas">0</span> Rincian (<span id="expTotalArkas">Rp 0</span>)</p></div>
+                        </div>
+                        <div class="mt-8 pt-6 border-t border-slate-200">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                                <div class="text-center sm:text-left">
+                                    <h4 class="font-bold text-base uppercase tracking-wide text-slate-900">RINGKASAN DOKUMEN RKT &amp; RENCANA ARKAS</h4>
+                                    <p class="text-sm font-semibold text-slate-700" id="printSchoolHeader">SDN 22 TANAH KERAS (NPSN: 10301884) — Tahun Anggaran 2026</p>
+                                </div>
+                                <button onclick="exportRingkasanArkasToWord()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition inline-flex items-center justify-center gap-2 shrink-0 no-print">
+                                    <i class="fa-solid fa-file-word"></i> Unduh Word (.doc)
+                                </button>
+                            </div>
+                            <div id="ringkasanArkasDocArea">
+                            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                                <table class="w-full text-left text-xs border-collapse">
+                                    <thead class="bg-slate-100 text-slate-700">
+                                        <tr>
+                                            <th class="p-2.5 border-b border-slate-200">No</th>
+                                            <th class="p-2.5 border-b border-slate-200">Kegiatan ARKAS</th>
+                                            <th class="p-2.5 border-b border-slate-200">Uraian Rincian</th>
+                                            <th class="p-2.5 border-b border-slate-200 text-center">Bulan</th>
+                                            <th class="p-2.5 border-b border-slate-200 text-center">Volume</th>
+                                            <th class="p-2.5 border-b border-slate-200 text-right">Harga Satuan</th>
+                                            <th class="p-2.5 border-b border-slate-200 text-right">Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="printSummaryBody" class="divide-y divide-slate-100"></tbody>
+                                </table>
+                            </div>
+                            <div class="grid grid-cols-2 gap-8 mt-10 text-xs text-center text-slate-700">
+                                <div><p>Mengetahui,</p><p class="font-semibold">Kepala Satuan Pendidikan</p><div class="h-16"></div><p id="printKepsek" class="font-bold underline">................................</p></div>
+                                <div><p>Disusun oleh,</p><p class="font-semibold">Bendahara BOS / Tim PBD</p><div class="h-16"></div><p id="printBendahara" class="font-bold underline">................................</p></div>
+                            </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL: PROFIL SEKOLAH -->
+    <div id="schoolModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="font-bold text-slate-900 text-base">Profil Satuan Pendidikan &amp; Pagu BOS</h3>
+                <button onclick="closeModal('schoolModal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="schoolForm" onsubmit="saveSchoolProfile(event)" class="p-6 space-y-4">
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Nama Satuan Pendidikan</label><input type="text" id="inpSchoolName" required class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl"></div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">NPSN</label><input type="text" id="inpNpsn" required class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl"></div>
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">Tahun Anggaran</label><input type="text" id="inpYear" required class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl"></div>
+                </div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Total Pagu Dana BOS Tahun Ini (Rp)</label><input type="number" id="inpPaguBos" min="0" step="1000" required class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">Nama Kepala Sekolah</label><input type="text" id="inpKepsek" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl"></div>
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">Nama Bendahara BOS</label><input type="text" id="inpBendahara" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl"></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">Nama Ketua Komite Sekolah</label><input type="text" id="inpKomite" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl"></div>
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">Alamat / Kota Sekolah</label><input type="text" id="inpAlamat" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl"></div>
+                </div>
+                <div class="pt-3 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('rktModal')" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Batal</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">Simpan RKT</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ARKAS -->
+    <div id="arkasModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+                <h3 id="arkasModalTitle" class="font-bold text-slate-900 text-base">Tambah Rincian Anggaran ARKAS</h3>
+                <button onclick="closeModal('arkasModal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="arkasForm" onsubmit="saveArkasItem(event)" class="p-6 space-y-4 overflow-y-auto">
+                <input type="hidden" id="arkasEditId">
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Kegiatan Benahi</label><input type="text" id="inpArkasBenahi" required class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl"></div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Kode &amp; Nama Kegiatan ARKAS</label>
+                    <input type="text" id="inpArkasKegiatan" list="arkasPresets" required class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl">
+                    <datalist id="arkasPresets">
+                        <option value="02.02.01 - Penyusunan Kurikulum & Pembelajaran Literasi/Numerasi">
+                        <option value="03.03.06 - Pelaksanaan Ekstrakurikuler & Penguatan Profil Pelajar Pancasila">
+                        <option value="04.06.05 - Peningkatan Kompetensi Guru melalui IHT / Workshop / Kombel">
+                        <option value="05.02.01 - Pengembangan Perpustakaan & Pengadaan Buku Bacaan Bermutu">
+                        <option value="05.08.01 - Pemeliharaan Sarana & Prasarana Keamanan Sekolah">
+                        <option value="06.05.08 - Sosialisasi Pencegahan Kekerasan, Perundungan & Inklusivitas">
+                    </datalist>
+                </div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Uraian Barang &amp; Jasa</label><input type="text" id="inpArkasUraian" required class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Bulan</label>
+                        <select id="inpArkasBulan" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl">
+                            <option>Januari</option><option>Februari</option><option>Maret</option><option>April</option><option>Mei</option><option>Juni</option>
+                            <option>Juli</option><option>Agustus</option><option>September</option><option>Oktober</option><option>November</option><option>Desember</option>
+                        </select>
+                    </div>
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah</label><input type="number" id="inpArkasJumlah" min="1" value="1" oninput="updateArkasModalPreview()" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"></div>
+                    <div><label class="block text-xs font-semibold text-slate-700 mb-1">Satuan</label><input type="text" id="inpArkasSatuan" required value="Paket" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"></div>
+                </div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Harga Satuan (Rp)</label><input type="number" id="inpArkasHarga" min="0" step="500" oninput="updateArkasModalPreview()" required class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl"></div>
+                <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-between">
+                    <span class="text-xs font-semibold text-blue-700">Estimasi Total:</span>
+                    <span id="arkasModalTotalPreview" class="text-base font-extrabold text-blue-800">Rp 0</span>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('arkasModal')" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Batal</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">Simpan ARKAS</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: KONFIRMASI -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-circle-question text-lg"></i></div>
+                <div><h4 id="confirmTitle" class="font-bold text-slate-900 text-base">Konfirmasi</h4><p id="confirmMessage" class="text-xs text-slate-600 mt-1">Apakah Anda yakin?</p></div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('confirmModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Batal</button>
+                <button id="confirmOkBtn" class="px-4 py-2 text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-xl">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. AUTENTIKASI LOGIN
+           ========================================================= */
+        const AUTH_USER = "SDN 22 TANAH KERAS";
+        const AUTH_PASS = "10301884";
+        const AUTH_KEY = "pbd_studio_logged_in";
+
+        function checkAuth() {
+            const screen = document.getElementById("loginScreen");
+            if (!screen) return;
+            if (sessionStorage.getItem(AUTH_KEY) === "true") {
+                screen.classList.add("hidden");
+            } else {
+                screen.classList.remove("hidden");
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const user = (document.getElementById("loginUsername").value || "").trim().toUpperCase();
+            const pass = (document.getElementById("loginPassword").value || "").trim();
+            const errBox = document.getElementById("loginErrorBox");
+
+            if (user === AUTH_USER && pass === AUTH_PASS) {
+                sessionStorage.setItem(AUTH_KEY, "true");
+                errBox.classList.add("hidden");
+                document.getElementById("loginScreen").classList.add("hidden");
+                loadFromCloudIfAvailable(true);
+            } else {
+                errBox.classList.remove("hidden");
+                document.getElementById("loginErrorText").textContent = "Username atau sandi tidak sesuai. Silakan periksa kembali.";
+            }
+        }
+
+        function handleLogout() {
+            sessionStorage.removeItem(AUTH_KEY);
+            document.getElementById("loginPassword").value = "";
+            checkAuth();
+        }
+
+        function togglePasswordVisibility() {
+            const inp = document.getElementById("loginPassword");
+            const icon = document.getElementById("togglePassIcon");
+            if (inp.type === "password") {
+                inp.type = "text";
+                icon.className = "fa-solid fa-eye-slash text-sm";
+            } else {
+                inp.type = "password";
+                icon.className = "fa-solid fa-eye text-sm";
+            }
+        }
+
+        /* =========================================================
+           2. STATE & HELPERS
+           ========================================================= */
+        const DEFAULT_SCHOOL = { nama: "", npsn: "", tahun: "2026", kepalaSekolah: "", bendahara: "", komite: "", alamat: "", paguBos: 0 };
+        const DEFAULT_LAPORAN_META = { kota: "", tanggal: "", kataPengantar: "", kesimpulan: "" };
+        const PAGE_META = {
+            dashboard: { title: "Dashboard Analisis Rapor Pendidikan", subtitle: "Ringkasan capaian indikator prioritas, akar masalah, dan proyeksi anggaran ARKAS." },
+            import: { title: "Impor File Excel Rapor Pendidikan", subtitle: "Unggah file unduhan resmi Rapor Pendidikan (.xlsx/.xls/.csv) untuk dianalisis." },
+            identifikasi: { title: "Identifikasi, Refleksi & Benahi (IRB)", subtitle: "Telusuri akar masalah tiap indikator dan pilih kegiatan benahi untuk RKT." },
+            rkjm: { title: "Rencana Kerja Jangka Menengah (RKJM)", subtitle: "Susun program strategis 4 tahunan berbasis Rapor Pendidikan." },
+            rkt: { title: "Lembar Kerja Rencana Kerja Tahunan (RKT)", subtitle: "Susun implementasi program benahi sekolah." },
+            arkas: { title: "Lembar Kerja ARKAS (Anggaran BOS)", subtitle: "Rinci kode kegiatan ARKAS, uraian, volume, dan pantau Pagu BOS." },
+            laporan: { title: "Laporan Perencanaan Berbasis Data (PBD) Lengkap", subtitle: "Dokumen resmi lengkap siap cetak PDF atau unduh Microsoft Word." },
+            export: { title: "Dokumen RKJM, RKT & ARKAS", subtitle: "Unduh Workbook Excel 4-sheet atau cetak ringkasan dokumen." }
+        };
+
+        let state = { school: { ...DEFAULT_SCHOOL }, raporData: [], rkjmData: [], rktData: [], arkasData: [], laporanMeta: { ...DEFAULT_LAPORAN_META }, activeTab: "dashboard" };
+        let uploadedWorkbook = null, parsedPreviewRows = [], currentSheetContext = null;
+        let workbookScoreLookup = { byCode: {}, byName: {}, sourceSheet: null };
+        let workbookRecLookup = { byCode: {}, byName: {}, sourceSheet: null };
+        let scoreBarChartInstance = null, statusDoughnutChartInstance = null;
+
+        function uid(p = "id") { return `${p}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`; }
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return "";
+            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+        function formatRupiah(num) {
+            return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(num) || 0);
+        }
+        function parseNullableNumber(val) {
+            if (typeof val === "number" && !Number.isNaN(val)) return val;
+            if (val === null || val === undefined) return null;
+            const raw = String(val).trim();
+            if (!raw || /^(-|–|—|n\/a|na|tidak tersedia|belum tersedia|kosong)$/i.test(raw)) return null;
+            const m = raw.match(/-?\d+(?:[.,]\d+)*/);
+            if (!m) return null;
+            let token = m[0];
+            if (token.includes(".") && token.includes(",")) {
+                token = token.lastIndexOf(",") > token.lastIndexOf(".") ? token.replace(/\./g, "").replace(",", ".") : token.replace(/,/g, "");
+            } else if (token.includes(",")) {
+                const parts = token.split(",");
+                token = (parts.length === 2 && parts[1].length <= 3) ? parts[0] + "." + parts[1] : token.replace(/,/g, "");
+            }
+            const parsed = parseFloat(token);
+            return Number.isNaN(parsed) ? null : parsed;
+        }
+        function parseDeltaValue(val) {
+            if (typeof val === "number" && !Number.isNaN(val)) return val;
+            if (val === null || val === undefined) return null;
+            const raw = String(val).trim();
+            if (!raw || /^(-|–|—|n\/a|na|tidak tersedia|belum tersedia)$/i.test(raw)) return null;
+            const lower = raw.toLowerCase();
+            if (/(tidak\s*berubah|tetap|sama|stagnan)/i.test(lower)) return 0;
+            const num = parseNullableNumber(raw);
+            if (num === null) return null;
+            if (/(turun|menurun|berkurang|penurunan)/i.test(lower)) return -Math.abs(num);
+            if (/(naik|meningkat|bertambah|kenaikan)/i.test(lower)) return Math.abs(num);
+            return num;
+        }
+        function extractIndicatorCode(text) {
+            const str = String(text || "").replace(/\s+/g, " ").trim();
+            if (!str) return { code: "", cleanName: "" };
+            const match = str.match(/^([A-Z]\.\s*\d+(?:\.\d+)*)\b[\s\-–—:.]*(.*)$/i) || str.match(/\b([A-Z]\.\s*\d+(?:\.\d+)*)\b/i);
+            if (match) {
+                const code = match[1].replace(/\s+/g, "").toUpperCase();
+                const esc = match[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                const cleanName = str.replace(new RegExp(`^${esc}[\\s\\-–—:.]*`, "i"), "").trim() || str;
+                return { code, cleanName };
+            }
+            return { code: "", cleanName: str };
+        }
+        function normalizeIndicatorKey(text) {
+            return extractIndicatorCode(text).cleanName.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+        }
+        function formatScoreText(val) {
+            if (val === null || val === undefined || Number.isNaN(Number(val))) return "-";
+            return Number(val).toFixed(2).replace(/\.00$/, ".0");
+        }
+        function computeItemDelta(item) {
+            if (item.delta !== null && item.delta !== undefined && !Number.isNaN(Number(item.delta))) return Number(item.delta);
+            if (item.skorIni !== null && item.skorIni !== undefined && item.skorLalu !== null && item.skorLalu !== undefined) return Number(item.skorIni) - Number(item.skorLalu);
+            return null;
+        }
+        function getUniqueIndicatorRows(rows) {
+            const seen = new Map();
+            rows.forEach(r => {
+                const key = (r.kode && /^[A-E]\.\d+/i.test(r.kode)) ? r.kode.toUpperCase() : normalizeIndicatorKey(r.indikator || r.kode || r.id);
+                if (!seen.has(key)) seen.set(key, r);
+                else {
+                    const prev = seen.get(key);
+                    if ((prev.skorIni === null || prev.skorIni === undefined) && r.skorIni !== null && r.skorIni !== undefined) seen.set(key, r);
+                    else if (!prev.akarMasalah && r.akarMasalah) seen.set(key, { ...prev, akarMasalah: r.akarMasalah, kegiatanBenahi: prev.kegiatanBenahi || r.kegiatanBenahi, inspirasiBenahi: prev.inspirasiBenahi || r.inspirasiBenahi });
+                }
+            });
+            return Array.from(seen.values());
+        }
+        function normalizeCapaian(rawLabel, score) {
+            const txt = String(rawLabel || "").trim().toLowerCase();
+            if (txt && txt !== "-" && !/^(tidak tersedia|belum tersedia)$/i.test(txt)) {
+                if (/\b(sedang|cukup)\b/.test(txt)) return "Sedang";
+                if (/\b(kurang|rendah|perlu\s*intervensi)\b/.test(txt) || /\bdi\s*bawah\b/.test(txt)) return "Kurang";
+                if (/\b(baik|tinggi)\b/.test(txt) || /\bdi\s*atas\b/.test(txt)) return "Baik";
+                if (/\bmencapai\b/.test(txt) && !/\b(belum|tidak|kurang|sedang|bawah)\b/.test(txt)) return "Baik";
+            }
+            const num = parseNullableNumber(score);
+            if (num === null) return "Sedang";
+            if (num >= 70) return "Baik";
+            if (num >= 50) return "Sedang";
+            return "Kurang";
+        }
+        function getStatusBadge(status) {
+            const n = normalizeCapaian(status, 0);
+            if (n === "Baik") return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Baik</span>`;
+            if (n === "Sedang") return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">Sedang</span>`;
+            return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">Kurang</span>`;
+        }
+        function resetToEmptyState() {
+            state = { school: { ...DEFAULT_SCHOOL }, raporData: [], rkjmData: [], rktData: [], arkasData: [], laporanMeta: { ...DEFAULT_LAPORAN_META }, activeTab: "dashboard" };
+            saveState();
+        }
+        function saveState() {
+            scheduleCloudSave();
+        }
+
+        const isGasEnv = typeof google !== "undefined" && google.script && google.script.run;
+        const GAS_URL_KEY = "pbd_studio_gas_api_url";
+        const DEFAULT_GAS_API_URL = "https://script.google.com/macros/s/AKfycbym1ggdSPO5mm7OVHHg7ND3_Rx2b0z5BBu_c-urNOl25oTmqZpvJx1sAXOssqCwmjc2qg/exec";
+        let cloudSaveTimer = null;
+        let cloudProgressTimer = null;
+        let cloudCurrentPct = 0;
+        let isCloudDataLoaded = false;
+
+        function setCloudLoadingProgress(pct, subtitle) {
+            cloudCurrentPct = Math.max(0, Math.min(100, Math.round(pct)));
+            const ring = document.getElementById("cloudLoadingRing");
+            const pctEl = document.getElementById("cloudLoadingPct");
+            const bar = document.getElementById("cloudLoadingBar");
+            const subEl = document.getElementById("cloudLoadingSubtitle");
+            const circumference = 2 * Math.PI * 42; // 263.89
+
+            if (ring) {
+                ring.style.strokeDashoffset = String(circumference - (cloudCurrentPct / 100) * circumference);
+            }
+            if (pctEl) pctEl.textContent = `${cloudCurrentPct}%`;
+            if (bar) bar.style.width = `${cloudCurrentPct}%`;
+            if (subEl && subtitle) subEl.textContent = subtitle;
+        }
+
+        function showCloudLoadingOverlay() {
+            const overlay = document.getElementById("cloudLoadingOverlay");
+            if (!overlay) return;
+            if (cloudProgressTimer) clearInterval(cloudProgressTimer);
+            setCloudLoadingProgress(8, "Menghubungkan ke server...");
+            overlay.classList.remove("hidden");
+            overlay.classList.add("flex");
+
+            cloudProgressTimer = setInterval(() => {
+                if (cloudCurrentPct < 45) {
+                    setCloudLoadingProgress(cloudCurrentPct + 6, "Menghubungkan ke server...");
+                } else if (cloudCurrentPct < 80) {
+                    setCloudLoadingProgress(cloudCurrentPct + 4, "Menyinkronkan data...");
+                } else if (cloudCurrentPct < 92) {
+                    setCloudLoadingProgress(cloudCurrentPct + 1, "Menyiapkan tampilan aplikasi...");
+                }
+            }, 180);
+        }
+
+        function hideCloudLoadingOverlay(success = true) {
+            const overlay = document.getElementById("cloudLoadingOverlay");
+            if (cloudProgressTimer) {
+                clearInterval(cloudProgressTimer);
+                cloudProgressTimer = null;
+            }
+            if (!overlay) return;
+
+            setCloudLoadingProgress(100, success ? "Data siap digunakan!" : "Gagal memuat data.");
+            setTimeout(() => {
+                overlay.classList.add("hidden");
+                overlay.classList.remove("flex");
+            }, success ? 320 : 600);
+        }
+
+        function getGasApiUrl() {
+            return (localStorage.getItem(GAS_URL_KEY) || DEFAULT_GAS_API_URL).trim();
+        }
+
+        function setCloudStatus(mode, text) {
+            const badge = document.getElementById("cloudSyncBadge");
+            const icon = document.getElementById("cloudSyncIcon");
+            const label = document.getElementById("cloudSyncText");
+            if (!badge || !icon || !label) return;
+            const styles = {
+                local: ["bg-amber-50 text-amber-700 border-amber-200", "fa-solid fa-link-slash text-amber-500"],
+                loading: ["bg-blue-50 text-blue-700 border-blue-200", "fa-solid fa-arrows-rotate fa-spin text-blue-600"],
+                saved: ["bg-emerald-50 text-emerald-700 border-emerald-200", "fa-solid fa-cloud-arrow-up text-emerald-600"],
+                error: ["bg-rose-50 text-rose-700 border-rose-200", "fa-solid fa-triangle-exclamation text-rose-600"]
+            };
+            const st = styles[mode] || styles.local;
+            badge.className = `hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border ${st[0]}`;
+            icon.className = st[1];
+            label.textContent = text;
+        }
+
+        function scheduleCloudSave() {
+            const apiUrl = getGasApiUrl();
+            if (!isGasEnv && !apiUrl) {
+                setCloudStatus("local", "URL Belum Diatur");
+                return;
+            }
+            if (!isCloudDataLoaded) {
+                return;
+            }
+            setCloudStatus("loading", "Sedang menyimpan...");
+            if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
+            cloudSaveTimer = setTimeout(() => {
+                const payload = {
+                    school: state.school,
+                    raporData: state.raporData,
+                    rkjmData: state.rkjmData,
+                    rktData: state.rktData,
+                    arkasData: state.arkasData,
+                    laporanMeta: state.laporanMeta
+                };
+                if (isGasEnv) {
+                    google.script.run
+                        .withSuccessHandler(res => {
+                            if (res && res.ok) setCloudStatus("saved", "Tersimpan");
+                            else setCloudStatus("error", "Gagal sinkron");
+                        })
+                        .withFailureHandler(() => setCloudStatus("error", "Gagal sinkron"))
+                        .saveAppState(payload);
+                } else {
+                    fetch(apiUrl, {
+                        method: "POST",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify({ action: "save", payload })
+                    })
+                        .then(r => r.json())
+                        .then(res => {
+                            if (res && res.ok) setCloudStatus("saved", "Tersimpan");
+                            else setCloudStatus("error", "Gagal sinkron");
+                        })
+                        .catch(() => setCloudStatus("error", "Gagal sinkron"));
+                }
+            }, 600);
+        }
+
+        function loadFromCloudIfAvailable(showOverlay = false) {
+            const apiUrl = getGasApiUrl();
+            if (!isGasEnv && !apiUrl) {
+                setCloudStatus("local", "URL Belum Diatur");
+                return;
+            }
+            setCloudStatus("loading", "Sedang memuat...");
+            if (showOverlay) showCloudLoadingOverlay();
+
+            const applyCloudResponse = res => {
+                if (res && res.ok && res.data) {
+                    const d = res.data;
+                    state.school = { ...DEFAULT_SCHOOL, ...(d.school || {}) };
+                    if (!state.school.nama && sessionStorage.getItem(AUTH_KEY) === "true") {
+                        state.school.nama = AUTH_USER;
+                        state.school.npsn = AUTH_PASS;
+                    }
+                    state.raporData = Array.isArray(d.raporData) ? d.raporData : [];
+                    state.rkjmData = Array.isArray(d.rkjmData) ? d.rkjmData : [];
+                    state.rktData = Array.isArray(d.rktData) ? d.rktData : [];
+                    state.arkasData = Array.isArray(d.arkasData) ? d.arkasData : [];
+                    state.laporanMeta = { ...DEFAULT_LAPORAN_META, ...(d.laporanMeta || {}) };
+                    isCloudDataLoaded = true;
+                    renderAll();
+                    setCloudStatus("saved", "Tersambung");
+                    if (showOverlay) hideCloudLoadingOverlay(true);
+                    showToast("Berhasil dimuat.", "success");
+                } else {
+                    setCloudStatus("error", "Gagal memuat");
+                    if (showOverlay) hideCloudLoadingOverlay(false);
+                }
+            };
+
+            const handleCloudError = () => {
+                setCloudStatus("error", "Gagal memuat");
+                if (showOverlay) hideCloudLoadingOverlay(false);
+            };
+
+            if (isGasEnv) {
+                google.script.run
+                    .withSuccessHandler(applyCloudResponse)
+                    .withFailureHandler(handleCloudError)
+                    .loadAppState();
+            } else {
+                fetch(`${apiUrl}${apiUrl.includes("?") ? "&" : "?"}action=load`)
+                    .then(r => r.json())
+                    .then(applyCloudResponse)
+                    .catch(handleCloudError);
+            }
+        }
+
+        /* =========================================================
+           3. UI HELPERS: NAVIGATION, MODALS & TOAST
+           ========================================================= */
+        function toggleSidebar(forceOpen) {
+            const sidebar = document.getElementById("sidebar");
+            const overlay = document.getElementById("sidebarOverlay");
+            if (!sidebar || !overlay) return;
+            const shouldOpen = typeof forceOpen === "boolean"
+                ? forceOpen
+                : sidebar.classList.contains("-translate-x-full");
+
+            if (shouldOpen) {
+                sidebar.classList.remove("-translate-x-full");
+                overlay.classList.remove("hidden");
+            } else {
+                sidebar.classList.add("-translate-x-full");
+                overlay.classList.add("hidden");
+            }
+        }
+
+        function switchTab(tabName) {
+            if (!PAGE_META[tabName]) tabName = "dashboard";
+            state.activeTab = tabName;
+
+            document.querySelectorAll(".tab-section").forEach(sec => sec.classList.add("hidden"));
+            const activeSec = document.getElementById(`tab-${tabName}`);
+            if (activeSec) activeSec.classList.remove("hidden");
+
+            document.querySelectorAll(".nav-item").forEach(btn => {
+                btn.classList.remove("bg-blue-600", "text-white", "shadow-lg", "shadow-blue-600/20");
+                btn.classList.add("text-slate-300", "hover:bg-slate-800", "hover:text-white");
+            });
+
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            if (activeBtn) {
+                activeBtn.classList.remove("text-slate-300", "hover:bg-slate-800", "hover:text-white");
+                activeBtn.classList.add("bg-blue-600", "text-white", "shadow-lg", "shadow-blue-600/20");
+            }
+
+            const titleEl = document.getElementById("pageTitle");
+            const subEl = document.getElementById("pageSubtitle");
+            if (titleEl) titleEl.textContent = PAGE_META[tabName].title;
+            if (subEl) subEl.textContent = PAGE_META[tabName].subtitle;
+
+            toggleSidebar(false);
+
+            if (tabName === "dashboard") {
+                renderCharts();
+            }
+        }
+
+        function openModal(modalId) {
+            const el = document.getElementById(modalId);
+            if (!el) return;
+            el.classList.remove("hidden");
+            el.classList.add("flex");
+        }
+
+        function closeModal(modalId) {
+            const el = document.getElementById(modalId);
+            if (!el) return;
+            el.classList.add("hidden");
+            el.classList.remove("flex");
+        }
+
+        function showToast(message, type = "success") {
+            const container = document.getElementById("toastContainer");
+            if (!container) return;
+            const toast = document.createElement("div");
+
+            const styleMap = {
+                success: "bg-emerald-600 text-white",
+                error: "bg-rose-600 text-white",
+                warning: "bg-amber-500 text-white",
+                info: "bg-slate-800 text-white"
+            };
+            const iconMap = {
+                success: "fa-circle-check",
+                error: "fa-circle-exclamation",
+                warning: "fa-triangle-exclamation",
+                info: "fa-circle-info"
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium transition-all duration-300 ${styleMap[type] || styleMap.success}`;
+            toast.innerHTML = `
+                <i class="fa-solid ${iconMap[type] || iconMap.success} text-base shrink-0"></i>
+                <span class="flex-1">${escapeHtml(message)}</span>
+            `;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add("opacity-0", "translate-x-4");
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        function showConfirmModal(title, message, onConfirm) {
+            const titleEl = document.getElementById("confirmTitle");
+            const msgEl = document.getElementById("confirmMessage");
+            const okBtn = document.getElementById("confirmOkBtn");
+            if (titleEl) titleEl.textContent = title;
+            if (msgEl) msgEl.textContent = message;
+            if (!okBtn) return;
+
+            const newBtn = okBtn.cloneNode(true);
+            okBtn.parentNode.replaceChild(newBtn, okBtn);
+            newBtn.addEventListener("click", () => {
+                closeModal("confirmModal");
+                if (typeof onConfirm === "function") onConfirm();
+            });
+
+            openModal("confirmModal");
+        }
+
+        /* =========================================================
+           4. RENDERERS: SCHOOL INFO, BUDGET & DASHBOARD
+           ========================================================= */
+        function renderAll() {
+            renderSchoolInfo();
+            renderBadgesAndBudget();
+            renderDashboard();
+            renderIdentifikasiTable();
+            renderRkjmTable();
+            renderRktTable();
+            renderArkasTable();
+            renderLaporanPbd();
+            renderExportSummary();
+        }
+
+        function renderSchoolInfo() {
+            const schoolName = state.school.nama || "SDN 22 TANAH KERAS";
+            const npsn = state.school.npsn || "10301884";
+            const year = state.school.tahun || "2026";
+
+            const sbName = document.getElementById("sidebarSchoolName");
+            const sbNpsn = document.getElementById("sidebarNpsn");
+            const sbYear = document.getElementById("sidebarYear");
+            if (sbName) sbName.textContent = schoolName;
+            if (sbNpsn) sbNpsn.textContent = npsn;
+            if (sbYear) sbYear.textContent = year;
+
+            const prHeader = document.getElementById("printSchoolHeader");
+            const prKepsek = document.getElementById("printKepsek");
+            const prBendahara = document.getElementById("printBendahara");
+            if (prHeader) prHeader.textContent = `${schoolName} (NPSN: ${npsn}) — Tahun Anggaran ${year}`;
+            if (prKepsek) prKepsek.textContent = state.school.kepalaSekolah || "................................";
+            if (prBendahara) prBendahara.textContent = state.school.bendahara || "................................";
+
+            const notice = document.getElementById("emptyDataNotice");
+            if (notice) {
+                if (state.raporData.length === 0) notice.classList.remove("hidden");
+                else notice.classList.add("hidden");
+            }
+        }
+
+        function getTotalArkas() {
+            return state.arkasData.reduce((sum, item) => {
+                return sum + ((Number(item.jumlah) || 0) * (Number(item.hargaSatuan) || 0));
+            }, 0);
+        }
+
+        function renderBadgesAndBudget() {
+            const totalArkas = getTotalArkas();
+            const pagu = Number(state.school.paguBos) || 0;
+            const sisa = pagu - totalArkas;
+            const pct = pagu > 0 ? Math.round((totalArkas / pagu) * 100) : 0;
+            const barWidth = Math.min(100, Math.max(0, pct));
+
+            const uniqueCount = getUniqueIndicatorRows(state.raporData).length;
+            const badgeRapor = document.getElementById("badge-rapor");
+            const badgeRkjm = document.getElementById("badge-rkjm");
+            const badgeRkt = document.getElementById("badge-rkt");
+            const badgeArkas = document.getElementById("badge-arkas");
+
+            if (badgeRapor) badgeRapor.textContent = uniqueCount;
+            if (badgeRkjm) badgeRkjm.textContent = state.rkjmData.length;
+            if (badgeRkt) badgeRkt.textContent = state.rktData.length;
+            if (badgeArkas) badgeArkas.textContent = state.arkasData.length;
+
+            const sidebarPct = document.getElementById("sidebarBudgetPct");
+            const sidebarBar = document.getElementById("sidebarBudgetBar");
+            const sidebarText = document.getElementById("sidebarBudgetText");
+
+            if (sidebarPct) {
+                sidebarPct.textContent = `${pct}%`;
+                sidebarPct.className = `font-bold ${pct > 100 ? "text-rose-400" : "text-emerald-400"}`;
+            }
+            if (sidebarBar) {
+                sidebarBar.style.width = `${barWidth}%`;
+                sidebarBar.className = `h-full rounded-full transition-all duration-300 ${pct > 100 ? "bg-rose-500" : "bg-emerald-500"}`;
+            }
+            if (sidebarText) {
+                sidebarText.textContent = `${formatRupiah(totalArkas)} / ${formatRupiah(pagu)}`;
+            }
+
+            const paguEl = document.getElementById("arkasPaguDisplay");
+            const totalEl = document.getElementById("arkasTotalDisplay");
+            const sisaEl = document.getElementById("arkasSisaDisplay");
+            const sisaBox = document.getElementById("arkasSisaBox");
+            const warnEl = document.getElementById("arkasBudgetWarning");
+            const pctLabel = document.getElementById("arkasPctLabel");
+            const arkasBar = document.getElementById("arkasBudgetBar");
+
+            if (paguEl) paguEl.textContent = formatRupiah(pagu);
+            if (totalEl) totalEl.textContent = formatRupiah(totalArkas);
+            if (sisaEl) sisaEl.textContent = formatRupiah(sisa);
+            if (pctLabel) pctLabel.textContent = `${pct}%`;
+            if (arkasBar) {
+                arkasBar.style.width = `${barWidth}%`;
+                arkasBar.className = `h-full rounded-full transition-all duration-300 ${pct > 100 ? "bg-rose-600" : (pct >= 90 ? "bg-emerald-600" : "bg-blue-600")}`;
+            }
+
+            if (sisaBox && sisaEl && warnEl) {
+                if (pagu <= 0) {
+                    sisaBox.className = "p-3.5 rounded-xl bg-slate-50 border border-slate-200/80";
+                    sisaEl.className = "text-lg sm:text-xl font-extrabold text-slate-700 mt-1";
+                    warnEl.textContent = "Status Anggaran: Pagu Dana BOS belum diatur (klik 'Atur Pagu BOS').";
+                    warnEl.className = "text-slate-600";
+                } else if (sisa < 0) {
+                    sisaBox.className = "p-3.5 rounded-xl bg-rose-50 border border-rose-200";
+                    sisaEl.className = "text-lg sm:text-xl font-extrabold text-rose-700 mt-1";
+                    warnEl.textContent = `Peringatan: Rencana ARKAS melebihi Pagu BOS sebesar ${formatRupiah(Math.abs(sisa))}!`;
+                    warnEl.className = "text-rose-600 font-semibold";
+                } else {
+                    sisaBox.className = "p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80";
+                    sisaEl.className = "text-lg sm:text-xl font-extrabold text-emerald-700 mt-1";
+                    warnEl.textContent = `Anggaran aman dalam batas Pagu BOS (serapan ${pct}%).`;
+                    warnEl.className = "text-emerald-700 font-medium";
+                }
+            }
+        }
+        function renderDashboard() {
+            const unique = getUniqueIndicatorRows(state.raporData);
+            const scored = unique.filter(r => r.skorIni !== null && !Number.isNaN(Number(r.skorIni)));
+            const deltas = unique.map(r => computeItemDelta(r)).filter(d => d !== null);
+            const avg = scored.length ? scored.reduce((s, r) => s + Number(r.skorIni), 0) / scored.length : null;
+            const avgD = deltas.length ? deltas.reduce((s, d) => s + d, 0) / deltas.length : null;
+            const prio = unique.filter(r => ["Kurang", "Sedang"].includes(normalizeCapaian(r.capaian, r.skorIni)));
+            const totalArkas = getTotalArkas();
+
+            document.getElementById("kpiAvgScore").textContent = avg !== null ? avg.toFixed(1) : "-";
+            document.getElementById("kpiTotalIndikator").textContent = unique.length;
+            const dEl = document.getElementById("kpiAvgDelta");
+            dEl.textContent = avgD !== null ? `${avgD > 0 ? "+" : ""}${avgD.toFixed(1)}` : "-";
+            document.getElementById("kpiPriorityCount").textContent = prio.length;
+            document.getElementById("kpiRktCount").textContent = state.rktData.length;
+            document.getElementById("kpiRktBerbiaya").textContent = `${state.rktData.filter(r => r.butuhBiaya === "Ya").length} Berbiaya`;
+            document.getElementById("kpiTotalArkas").textContent = formatRupiah(totalArkas);
+            document.getElementById("kpiSisaPagu").textContent = formatRupiah((Number(state.school.paguBos) || 0) - totalArkas);
+
+            const tbody = document.getElementById("dashboardPriorityTable");
+            if (unique.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-10 px-4 text-center text-slate-400 text-xs">Belum ada data Rapor Pendidikan. Silakan klik <strong>Impor Excel Rapor</strong>.</td></tr>`;
+            } else {
+                const rank = { Kurang: 1, Sedang: 2, Baik: 3 };
+                const sorted = [...unique].sort((a, b) => (rank[normalizeCapaian(a.capaian, a.skorIni)] || 2) - (rank[normalizeCapaian(b.capaian, b.skorIni)] || 2)).slice(0, 8);
+                tbody.innerHTML = sorted.map(item => {
+                    const d = computeItemDelta(item);
+                    return `<tr class="hover:bg-slate-50/70 transition">
+                        <td class="py-3 px-4 font-semibold text-slate-900 text-xs sm:text-sm">${escapeHtml(item.kode ? `${item.kode} — ${item.indikator}` : item.indikator)}</td>
+                        <td class="py-3 px-4 text-center whitespace-nowrap"><div class="font-bold">${formatScoreText(item.skorIni)}</div><div class="text-[11px] ${d !== null && d >= 0 ? "text-emerald-600" : "text-rose-600"}">${d !== null ? (d > 0 ? "+" : "") + d.toFixed(1) : "-"}</div></td>
+                        <td class="py-3 px-4 text-center">${getStatusBadge(item.capaian)}</td>
+                        <td class="py-3 px-4 text-xs text-slate-700 max-w-xs">${escapeHtml(item.akarMasalah || item.kegiatanBenahi || "-")}</td>
+                        <td class="py-3 px-4 text-right whitespace-nowrap"><button onclick="addRaporToRkt('${item.id}')" class="px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold rounded-lg">+ RKT</button></td>
+                    </tr>`;
+                }).join("");
+            }
+            if (state.activeTab === "dashboard") renderCharts();
+        }
+        function renderCharts() {
+            if (typeof Chart === "undefined") return;
+            const bc = document.getElementById("scoreBarChart"), dc = document.getElementById("statusDoughnutChart");
+            if (!bc || !dc) return;
+            if (scoreBarChartInstance) scoreBarChartInstance.destroy();
+            if (statusDoughnutChartInstance) statusDoughnutChartInstance.destroy();
+            const unique = getUniqueIndicatorRows(state.raporData);
+            const scored = unique.filter(r => r.skorIni !== null && !Number.isNaN(Number(r.skorIni))).slice(0, 12);
+            scoreBarChartInstance = new Chart(bc.getContext("2d"), {
+                type: "bar",
+                data: {
+                    labels: scored.length ? scored.map(r => (r.kode || r.indikator).slice(0, 16)) : ["Belum ada data"],
+                    datasets: [
+                        { label: "Skor Tahun Lalu", data: scored.length ? scored.map(r => Number(r.skorLalu) || 0) : [0], backgroundColor: "#cbd5e1", borderRadius: 6 },
+                        { label: "Skor Tahun Ini", data: scored.length ? scored.map(r => Number(r.skorIni) || 0) : [0], backgroundColor: "#2563eb", borderRadius: 6 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, suggestedMax: 100 } } }
+            });
+            let baik = 0, sedang = 0, kurang = 0;
+            unique.forEach(r => { const st = normalizeCapaian(r.capaian, r.skorIni); if (st === "Baik") baik++; else if (st === "Sedang") sedang++; else kurang++; });
+            const has = baik + sedang + kurang > 0;
+            statusDoughnutChartInstance = new Chart(dc.getContext("2d"), {
+                type: "doughnut",
+                data: { labels: has ? ["Baik", "Sedang", "Kurang"] : ["Belum ada data"], datasets: [{ data: has ? [baik, sedang, kurang] : [1], backgroundColor: has ? ["#10b981", "#f59e0b", "#ef4444"] : ["#e2e8f0"] }] },
+                options: { responsive: true, maintainAspectRatio: false, cutout: "65%", plugins: { legend: { position: "bottom" } } }
+            });
+        }
+
+        /* =========================================================
+           5. IDENTIFIKASI & BENAHI (DENGAN FALLBACK JELAS)
+           ========================================================= */
+        function renderIdentifikasiTable() {
+            const tbody = document.getElementById("identifikasiTableBody");
+            if (!tbody) return;
+            const q = (document.getElementById("searchRaporInput")?.value || "").toLowerCase().trim();
+            const sf = document.getElementById("filterStatusSelect")?.value || "ALL";
+            let b = 0, s = 0, k = 0;
+            state.raporData.forEach(i => { const st = normalizeCapaian(i.capaian, i.skorIni); if (st === "Baik") b++; else if (st === "Sedang") s++; else k++; });
+            document.getElementById("statIdTotal").textContent = state.raporData.length;
+            document.getElementById("statIdBaik").textContent = b;
+            document.getElementById("statIdSedang").textContent = s;
+            document.getElementById("statIdKurang").textContent = k;
+
+            const filtered = state.raporData.filter(item => {
+                if (sf !== "ALL" && normalizeCapaian(item.capaian, item.skorIni) !== sf) return false;
+                if (!q) return true;
+                return [item.kode, item.indikator, item.akarMasalah, item.kegiatanBenahi, item.inspirasiBenahi, item.kegiatanArkas].join(" ").toLowerCase().includes(q);
+            });
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-12 px-4 text-center text-slate-400 text-xs">${state.raporData.length ? "Tidak ada data yang cocok dengan filter." : "Belum ada data Rapor Pendidikan. Unggah file Excel di menu Impor Excel Rapor."}</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = filtered.map(item => {
+                const d = computeItemDelta(item);
+                const akarHtml = item.akarMasalah
+                    ? `<div class="text-slate-800">${escapeHtml(item.akarMasalah)}</div>`
+                    : `<div class="text-amber-700 bg-amber-50 border border-amber-200/70 p-2 rounded-lg text-[11px]">Perlu analisis akar masalah pada indikator <strong>${escapeHtml(item.indikator)}</strong> (tidak ditemukan di sheet Rekomendasi).</div>`;
+                const benahiText = item.kegiatanBenahi || `Peningkatan mutu dan kompetensi GTK terkait ${item.indikator}`;
+                const inspirasiText = item.inspirasiBenahi || `Lakukan refleksi bersama di Komunitas Belajar (Kombel) sekolah dan susun perbaikan pembelajaran untuk ${item.indikator}.`;
+                return `<tr class="hover:bg-slate-50/70 transition align-top">
+                    <td class="py-3.5 px-4 max-w-xs">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            ${item.kode ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-bold text-[11px]">${escapeHtml(item.kode)}</span>` : ""}
+                            ${item.sumberSheet ? `<span class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-600 text-[10px] font-medium">${escapeHtml(item.sumberSheet)}</span>` : ""}
+                        </div>
+                        <div class="font-semibold text-slate-900 text-xs sm:text-sm mt-1">${escapeHtml(item.indikator || "-")}</div>
+                    </td>
+                    <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                        <div class="font-extrabold text-slate-900 text-sm">${formatScoreText(item.skorIni)}</div>
+                        <div class="text-[11px] text-slate-400">Lalu: ${formatScoreText(item.skorLalu)}</div>
+                        <div class="text-[11px] font-semibold ${d !== null && d >= 0 ? "text-emerald-600" : "text-rose-600"}">${d !== null ? (d > 0 ? "▲ +" : (d < 0 ? "▼ " : "• ")) + d.toFixed(1) : "-"}</div>
+                    </td>
+                    <td class="py-3.5 px-4 text-center whitespace-nowrap">${getStatusBadge(item.capaian)}</td>
+                    <td class="py-3.5 px-4 text-xs max-w-xs">${akarHtml}</td>
+                    <td class="py-3.5 px-4 text-xs text-slate-700 max-w-sm space-y-1.5">
+                        <div class="font-semibold text-slate-900">${escapeHtml(benahiText)}</div>
+                        <div class="text-slate-600 bg-slate-50 p-2 rounded-lg border border-slate-100"><span class="font-semibold text-slate-700">Inspirasi:</span> ${escapeHtml(inspirasiText)}</div>
+                        ${item.kegiatanArkas ? `<div class="text-[11px] text-emerald-700"><i class="fa-solid fa-coins mr-1"></i>ARKAS: ${escapeHtml(item.kegiatanArkas)}</div>` : ""}
+                    </td>
+                    <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                        <div class="flex flex-col sm:flex-row justify-end gap-1.5">
+                            <button onclick="addRaporToRkjm('${item.id}')" class="px-2.5 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-semibold rounded-lg">+ RKJM</button>
+                            <button onclick="addRaporToRkt('${item.id}')" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg">+ RKT</button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join("");
+        }
+
+        function inferSnpStandard(k = "", ind = "") {
+            const c = String(k).toUpperCase(), t = String(ind).toLowerCase();
+            if (c.startsWith("A.") || /literasi|numerasi|karakter|lulusan/.test(t)) return "Standar Kompetensi Lulusan";
+            if (c.startsWith("C.") || /ptk|guru|pendidik|gtk/.test(t)) return "Standar PTK";
+            if (c.startsWith("D.") || /iklim|keamanan|kebinekaan|inklus/.test(t)) return "Standar Pengelolaan";
+            if (/sarana|prasarana|buku|perpustakaan/.test(t)) return "Standar Sarana & Prasarana";
+            return "Standar Proses";
+        }
+        function computeProgressiveTargets(skorAwal) {
+            const base = parseNullableNumber(skorAwal);
+            if (base === null) return { awal: "-", t1: "Sedang+", t2: "Baik", t3: "Baik+", t4: "Optimal" };
+            const gap = Math.max(4, Math.min(98, Math.max(base + 12, 85)) - base);
+            return { awal: base.toFixed(1), t1: Math.min(98, base + gap * 0.25).toFixed(1), t2: Math.min(98, base + gap * 0.5).toFixed(1), t3: Math.min(99, base + gap * 0.75).toFixed(1), t4: Math.min(100, base + gap).toFixed(1) };
+        }
+        function addRaporToRkjm(id) {
+            const item = state.raporData.find(r => r.id === id);
+            if (!item) return;
+            const label = item.kode ? `${item.kode} - ${item.indikator}` : item.indikator;
+            if (state.rkjmData.some(r => r.indikator.toLowerCase() === label.toLowerCase())) { showToast("Sudah ada di RKJM.", "info"); return; }
+            const tg = computeProgressiveTargets(item.skorIni);
+            state.rkjmData.push({ id: uid("rkjm"), standar: inferSnpStandard(item.kode, item.indikator), indikator: label, akarMasalah: item.akarMasalah || `Perlu penguatan ${item.indikator}`, program: item.kegiatanBenahi || `Program Penguatan ${item.indikator}`, strategi: item.inspirasiBenahi || "Penguatan berkelanjutan melalui Kombel & supervisi.", skorAwal: tg.awal, target1: tg.t1, target2: tg.t2, target3: tg.t3, target4: tg.t4, estimasiBiaya: 20000000, sumberDana: "Dana BOS Reguler", penanggungJawab: "Kepala Sekolah & Tim PBD", kegiatanArkasRef: item.kegiatanArkas || "" });
+            saveState(); renderAll(); showToast(`"${label}" ditambahkan ke RKJM.`, "success");
+        }
+        function addRaporToRkt(id) {
+            const item = state.raporData.find(r => r.id === id);
+            if (!item) return;
+            const ident = item.kode ? `${item.kode} - ${item.indikator}` : item.indikator;
+            const benahi = item.kegiatanBenahi || `Peningkatan mutu pada ${item.indikator}`;
+            if (state.rktData.some(r => r.identifikasi.toLowerCase() === ident.toLowerCase() && r.kegiatanBenahi.toLowerCase() === benahi.toLowerCase())) { showToast("Sudah ada di RKT.", "info"); return; }
+            state.rktData.push({ id: uid("rkt"), identifikasi: ident, akarMasalah: item.akarMasalah || `Perlu analisis mendalam pada ${item.indikator}`, kegiatanBenahi: benahi, implementasi: item.inspirasiBenahi || `Pelaksanaan ${benahi} secara terprogram.`, butuhBiaya: "Ya", kegiatanArkasRef: item.kegiatanArkas || "" });
+            saveState(); renderAll(); showToast(`"${ident}" ditambahkan ke RKT.`, "success");
+        }
+
+        /* =========================================================
+           6. RKJM, RKT & ARKAS CRUD
+           ========================================================= */
+        function getRkjmYears() { const s = parseInt(state.school.tahun, 10) || 2026; return [s, s + 1, s + 2, s + 3]; }
+        function autoGenerateRkjmFromRapor() {
+            if (!state.raporData.length) { showToast("Impor Excel Rapor terlebih dahulu.", "warning"); switchTab("import"); return; }
+            const unique = getUniqueIndicatorRows(state.raporData);
+            let cands = unique.filter(r => ["Kurang", "Sedang"].includes(normalizeCapaian(r.capaian, r.skorIni)));
+            if (!cands.length) cands = unique.slice(0, 8);
+            let added = 0;
+            cands.forEach(item => {
+                const label = item.kode ? `${item.kode} - ${item.indikator}` : item.indikator;
+                if (state.rkjmData.some(r => r.indikator.toLowerCase() === label.toLowerCase())) return;
+                const tg = computeProgressiveTargets(item.skorIni);
+                state.rkjmData.push({ id: uid("rkjm"), standar: inferSnpStandard(item.kode, item.indikator), indikator: label, akarMasalah: item.akarMasalah || `Perlu penguatan ${item.indikator}`, program: item.kegiatanBenahi || `Program Penguatan ${item.indikator}`, strategi: item.inspirasiBenahi || "Penguatan kompetensi GTK melalui PMM/Kombel.", skorAwal: tg.awal, target1: tg.t1, target2: tg.t2, target3: tg.t3, target4: tg.t4, estimasiBiaya: 20000000, sumberDana: "Dana BOS Reguler", penanggungJawab: "Kepala Sekolah & Tim PBD", kegiatanArkasRef: item.kegiatanArkas || "" });
+                added++;
+            });
+            saveState(); renderAll(); if (added) { showToast(`${added} program RKJM disusun!`, "success"); switchTab("rkjm"); } else showToast("Semua indikator prioritas sudah ada di RKJM.", "info");
+        }
+        function renderRkjmTable() {
+            const years = getRkjmYears();
+            const periodeBadge = document.getElementById("rkjmPeriodeBadge");
+            if (periodeBadge) periodeBadge.textContent = `${years[0]} - ${years[3]}`;
+            for (let i = 0; i < 4; i++) {
+                const thEl = document.getElementById(`rkjmTh${i + 1}`);
+                const lblEl = document.getElementById(`lblRkjmT${i + 1}`);
+                if (thEl) thEl.textContent = `Th ${i + 1} (${years[i]})`;
+                if (lblEl) lblEl.textContent = `Target ${years[i]}`;
+            }
+            const kpiCount = document.getElementById("rkjmKpiCount");
+            const kpiBudget = document.getElementById("rkjmKpiBudget");
+            const kpiTarget4 = document.getElementById("rkjmKpiTarget4");
+            if (kpiCount) kpiCount.textContent = state.rkjmData.length;
+            if (kpiBudget) kpiBudget.textContent = formatRupiah(state.rkjmData.reduce((s, r) => s + (Number(r.estimasiBiaya) || 0), 0));
+            const t4 = state.rkjmData.map(r => parseNullableNumber(r.target4)).filter(v => v !== null);
+            if (kpiTarget4) kpiTarget4.textContent = t4.length ? (t4.reduce((a, b) => a + b, 0) / t4.length).toFixed(1) : "-";
+            const tbody = document.getElementById("rkjmTableBody");
+            if (!tbody) return;
+            if (!state.rkjmData.length) { tbody.innerHTML = `<tr><td colspan="10" class="py-12 text-center text-slate-400 text-xs">Belum ada program RKJM. Klik Auto-Susun RKJM atau Tambah Program RKJM.</td></tr>`; return; }
+            tbody.innerHTML = state.rkjmData.map((r, i) => `<tr class="hover:bg-slate-50/70 align-top">
+                <td class="py-3.5 px-3 text-center text-xs font-semibold text-slate-500">${i + 1}</td>
+                <td class="py-3.5 px-3 max-w-xs"><span class="inline-block px-2 py-0.5 rounded bg-purple-50 text-purple-700 text-[10px] font-bold mb-1">${escapeHtml(r.standar)}</span><div class="font-semibold text-xs sm:text-sm">${escapeHtml(r.indikator)}</div><div class="text-[11px] text-slate-500 mt-0.5">Akar: ${escapeHtml(r.akarMasalah)}</div></td>
+                <td class="py-3.5 px-3 max-w-sm"><div class="font-semibold text-xs sm:text-sm">${escapeHtml(r.program)}</div><div class="text-[11px] text-slate-500 mt-1">${escapeHtml(r.strategi || "")}</div></td>
+                <td class="py-3.5 px-3 text-center font-bold text-xs">${escapeHtml(r.skorAwal)}</td>
+                <td class="py-3.5 px-2.5 text-center font-semibold text-purple-700 text-xs">${escapeHtml(r.target1)}</td>
+                <td class="py-3.5 px-2.5 text-center font-semibold text-purple-700 text-xs">${escapeHtml(r.target2)}</td>
+                <td class="py-3.5 px-2.5 text-center font-semibold text-purple-700 text-xs">${escapeHtml(r.target3)}</td>
+                <td class="py-3.5 px-2.5 text-center font-bold text-emerald-700 text-xs bg-emerald-50/40">${escapeHtml(r.target4)}</td>
+                <td class="py-3.5 px-3 text-right font-bold text-xs whitespace-nowrap">${formatRupiah(r.estimasiBiaya)}</td>
+                <td class="py-3.5 px-3 text-right whitespace-nowrap"><button onclick="openRkjmModal('${r.id}')" class="p-1.5 text-slate-500 hover:text-blue-600"><i class="fa-solid fa-pen text-xs"></i></button><button onclick="deleteRkjmItem('${r.id}')" class="p-1.5 text-slate-500 hover:text-rose-600"><i class="fa-solid fa-trash text-xs"></i></button></td>
+            </tr>`).join("");
+        }
+        function openRkjmModal(id = null) {
+            document.getElementById("rkjmEditId").value = id || "";
+            if (id) {
+                const r = state.rkjmData.find(x => x.id === id); if (!r) return;
+                document.getElementById("rkjmModalTitle").textContent = "Edit Program RKJM";
+                document.getElementById("inpRkjmStandar").value = r.standar; document.getElementById("inpRkjmIndikator").value = r.indikator;
+                document.getElementById("inpRkjmAkar").value = r.akarMasalah; document.getElementById("inpRkjmProgram").value = r.program;
+                document.getElementById("inpRkjmStrategi").value = r.strategi; document.getElementById("inpRkjmAwal").value = r.skorAwal;
+                document.getElementById("inpRkjmT1").value = r.target1; document.getElementById("inpRkjmT2").value = r.target2;
+                document.getElementById("inpRkjmT3").value = r.target3; document.getElementById("inpRkjmT4").value = r.target4;
+                document.getElementById("inpRkjmBiaya").value = r.estimasiBiaya; document.getElementById("inpRkjmSumber").value = r.sumberDana; document.getElementById("inpRkjmPj").value = r.penanggungJawab;
+            } else { document.getElementById("rkjmModalTitle").textContent = "Tambah Program RKJM"; document.getElementById("rkjmForm").reset(); }
+            openModal("rkjmModal");
+        }
+        function saveRkjmItem(e) {
+            e.preventDefault();
+            const id = document.getElementById("rkjmEditId").value;
+            const p = { standar: document.getElementById("inpRkjmStandar").value, indikator: document.getElementById("inpRkjmIndikator").value.trim(), akarMasalah: document.getElementById("inpRkjmAkar").value.trim(), program: document.getElementById("inpRkjmProgram").value.trim(), strategi: document.getElementById("inpRkjmStrategi").value.trim(), skorAwal: document.getElementById("inpRkjmAwal").value.trim() || "-", target1: document.getElementById("inpRkjmT1").value.trim(), target2: document.getElementById("inpRkjmT2").value.trim(), target3: document.getElementById("inpRkjmT3").value.trim(), target4: document.getElementById("inpRkjmT4").value.trim(), estimasiBiaya: Number(document.getElementById("inpRkjmBiaya").value) || 0, sumberDana: document.getElementById("inpRkjmSumber").value.trim(), penanggungJawab: document.getElementById("inpRkjmPj").value.trim() };
+            if (id) { const idx = state.rkjmData.findIndex(x => x.id === id); if (idx !== -1) state.rkjmData[idx] = { ...state.rkjmData[idx], ...p }; } else state.rkjmData.push({ id: uid("rkjm"), ...p });
+            closeModal("rkjmModal"); saveState(); renderAll(); showToast("RKJM disimpan.", "success");
+        }
+        function deleteRkjmItem(id) { showConfirmModal("Hapus RKJM?", "Program ini akan dihapus.", () => { state.rkjmData = state.rkjmData.filter(x => x.id !== id); saveState(); renderAll(); }); }
+        function syncRkjmToRkt() {
+            let added = 0;
+            state.rkjmData.forEach(r => {
+                if (state.rktData.some(x => x.identifikasi.toLowerCase() === r.indikator.toLowerCase() && x.kegiatanBenahi.toLowerCase() === r.program.toLowerCase())) return;
+                state.rktData.push({ id: uid("rkt"), identifikasi: r.indikator, akarMasalah: r.akarMasalah, kegiatanBenahi: r.program, implementasi: `${r.strategi} (Target Th 1: ${r.target1})`, butuhBiaya: (Number(r.estimasiBiaya) || 0) > 0 ? "Ya" : "Tidak", kegiatanArkasRef: r.kegiatanArkasRef || "", estTahunan: Math.round((Number(r.estimasiBiaya) || 0) / 4) });
+                added++;
+            });
+            saveState(); renderAll(); if (added) { showToast(`${added} program diturunkan ke RKT.`, "success"); switchTab("rkt"); } else showToast("Semua program RKJM sudah ada di RKT.", "info");
+        }
+
+        function autoGenerateRktFromPriorities() {
+            if (!state.raporData.length) { showToast("Impor Excel Rapor terlebih dahulu.", "warning"); switchTab("import"); return; }
+            let cands = state.raporData.filter(r => ["Kurang", "Sedang"].includes(normalizeCapaian(r.capaian, r.skorIni)));
+            if (!cands.length) cands = getUniqueIndicatorRows(state.raporData).slice(0, 8);
+            let added = 0;
+            cands.slice(0, 20).forEach(item => {
+                const ident = item.kode ? `${item.kode} - ${item.indikator}` : item.indikator;
+                const benahi = item.kegiatanBenahi || `Penguatan ${item.indikator}`;
+                if (state.rktData.some(r => r.identifikasi.toLowerCase() === ident.toLowerCase() && r.kegiatanBenahi.toLowerCase() === benahi.toLowerCase())) return;
+                state.rktData.push({ id: uid("rkt"), identifikasi: ident, akarMasalah: item.akarMasalah || `Perlu penguatan ${item.indikator}`, kegiatanBenahi: benahi, implementasi: item.inspirasiBenahi || `Melaksanakan ${benahi} bersama GTK.`, butuhBiaya: "Ya", kegiatanArkasRef: item.kegiatanArkas || "" });
+                added++;
+            });
+            saveState(); renderAll(); if (added) { showToast(`${added} program ditambahkan ke RKT.`, "success"); switchTab("rkt"); } else showToast("Semua prioritas sudah ada di RKT.", "info");
+        }
+        function renderRktTable() {
+            const tbody = document.getElementById("rktTableBody");
+            if (!state.rktData.length) { tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-slate-400 text-xs">Lembar Kerja RKT masih kosong.</td></tr>`; return; }
+            tbody.innerHTML = state.rktData.map((r, i) => `<tr class="hover:bg-slate-50/70 align-top">
+                <td class="py-3.5 px-4 text-center text-xs font-semibold text-slate-500">${i + 1}</td>
+                <td class="py-3.5 px-4 font-semibold text-xs sm:text-sm max-w-xs">${escapeHtml(r.identifikasi)}</td>
+                <td class="py-3.5 px-4 text-xs text-slate-600 max-w-xs">${escapeHtml(r.akarMasalah)}</td>
+                <td class="py-3.5 px-4 text-xs sm:text-sm font-medium max-w-xs">${escapeHtml(r.kegiatanBenahi)}</td>
+                <td class="py-3.5 px-4 text-xs text-slate-600 max-w-sm">${escapeHtml(r.implementasi)}</td>
+                <td class="py-3.5 px-4 text-center"><button onclick="toggleRktBiaya('${r.id}')" class="px-2.5 py-1 rounded-full text-xs font-bold ${r.butuhBiaya === "Ya" ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}">${r.butuhBiaya === "Ya" ? "Ya (ARKAS)" : "Tidak"}</button></td>
+                <td class="py-3.5 px-4 text-right whitespace-nowrap"><button onclick="openRktModal('${r.id}')" class="p-1.5 text-slate-500 hover:text-blue-600"><i class="fa-solid fa-pen text-xs"></i></button><button onclick="deleteRktItem('${r.id}')" class="p-1.5 text-slate-500 hover:text-rose-600"><i class="fa-solid fa-trash text-xs"></i></button></td>
+            </tr>`).join("");
+        }
+        function openRktModal(id = null) {
+            document.getElementById("rktEditId").value = id || "";
+            if (id) {
+                const r = state.rktData.find(x => x.id === id); if (!r) return;
+                document.getElementById("rktModalTitle").textContent = "Edit Baris RKT";
+                document.getElementById("inpRktIdentifikasi").value = r.identifikasi; document.getElementById("inpRktAkar").value = r.akarMasalah;
+                document.getElementById("inpRktBenahi").value = r.kegiatanBenahi; document.getElementById("inpRktImplementasi").value = r.implementasi; document.getElementById("inpRktBiaya").value = r.butuhBiaya;
+            } else { document.getElementById("rktModalTitle").textContent = "Tambah Baris RKT"; document.getElementById("rktForm").reset(); }
+            openModal("rktModal");
+        }
+        function saveRktItem(e) {
+            e.preventDefault();
+            const id = document.getElementById("rktEditId").value;
+            const p = { identifikasi: document.getElementById("inpRktIdentifikasi").value.trim(), akarMasalah: document.getElementById("inpRktAkar").value.trim(), kegiatanBenahi: document.getElementById("inpRktBenahi").value.trim(), implementasi: document.getElementById("inpRktImplementasi").value.trim(), butuhBiaya: document.getElementById("inpRktBiaya").value };
+            if (id) { const idx = state.rktData.findIndex(x => x.id === id); if (idx !== -1) state.rktData[idx] = { ...state.rktData[idx], ...p }; } else state.rktData.push({ id: uid("rkt"), ...p });
+            closeModal("rktModal"); saveState(); renderAll(); showToast("RKT disimpan.", "success");
+        }
+        function toggleRktBiaya(id) { const r = state.rktData.find(x => x.id === id); if (!r) return; r.butuhBiaya = r.butuhBiaya === "Ya" ? "Tidak" : "Ya"; saveState(); renderAll(); }
+        function deleteRktItem(id) { showConfirmModal("Hapus RKT?", "Baris ini akan dihapus.", () => { state.rktData = state.rktData.filter(x => x.id !== id); saveState(); renderAll(); }); }
+
+        function suggestArkasCode(t = "") {
+            t = String(t).toLowerCase();
+            if (/buku|perpustakaan|bacaan/.test(t)) return "05.02.01 - Pengembangan Perpustakaan & Pengadaan Buku Bacaan Bermutu";
+            if (/guru|gtk|kombel|pmm|iht|workshop/.test(t)) return "04.06.05 - Peningkatan Kompetensi Guru melalui IHT / Workshop / Kombel";
+            if (/literasi|numerasi|kurikulum|pembelajaran/.test(t)) return "02.02.01 - Penyusunan Kurikulum & Pembelajaran Literasi/Numerasi";
+            if (/kekerasan|perundungan|inklus|keamanan/.test(t)) return "06.05.08 - Sosialisasi Pencegahan Kekerasan, Perundungan & Inklusivitas";
+            return "04.06.05 - Peningkatan Kompetensi Guru & Penguatan Mutu Pembelajaran";
+        }
+        function syncRktToArkas() {
+            const paid = state.rktData.filter(r => r.butuhBiaya === "Ya");
+            if (!paid.length) { showToast("Tidak ada kegiatan RKT berbiaya.", "warning"); return; }
+            const ms = ["Februari", "Maret", "April", "Mei", "Juli", "Agustus", "September", "Oktober"];
+            let added = 0;
+            paid.forEach((r, i) => {
+                if (state.arkasData.some(a => a.kegiatanBenahi.toLowerCase() === r.kegiatanBenahi.toLowerCase())) return;
+                state.arkasData.push({ id: uid("arkas"), kegiatanBenahi: r.kegiatanBenahi, kegiatanArkas: r.kegiatanArkasRef || suggestArkasCode(`${r.identifikasi} ${r.kegiatanBenahi}`), uraian: (r.implementasi || r.kegiatanBenahi).slice(0, 120), bulan: ms[i % ms.length], jumlah: 1, satuan: "Paket", hargaSatuan: r.estTahunan || 2500000 });
+                added++;
+            });
+            saveState(); renderAll(); if (added) { showToast(`${added} kegiatan disinkronkan ke ARKAS.`, "success"); switchTab("arkas"); } else showToast("Semua kegiatan sudah ada di ARKAS.", "info");
+        }
+        function renderArkasTable() {
+            const tbody = document.getElementById("arkasTableBody");
+            document.getElementById("arkasGrandTotalCell").textContent = formatRupiah(getTotalArkas());
+            if (!state.arkasData.length) { tbody.innerHTML = `<tr><td colspan="9" class="py-12 text-center text-slate-400 text-xs">Belum ada rincian anggaran ARKAS.</td></tr>`; return; }
+            tbody.innerHTML = state.arkasData.map((a, i) => `<tr class="hover:bg-slate-50/70 align-top">
+                <td class="py-3.5 px-4 text-center text-xs font-semibold text-slate-500">${i + 1}</td>
+                <td class="py-3.5 px-4 text-xs font-semibold max-w-xs">${escapeHtml(a.kegiatanBenahi)}</td>
+                <td class="py-3.5 px-4 text-xs text-blue-700 font-medium max-w-xs">${escapeHtml(a.kegiatanArkas)}</td>
+                <td class="py-3.5 px-4 text-xs text-slate-600 max-w-xs">${escapeHtml(a.uraian)}</td>
+                <td class="py-3.5 px-4 text-center text-xs">${escapeHtml(a.bulan)}</td>
+                <td class="py-3.5 px-4 text-center text-xs">${a.jumlah} ${escapeHtml(a.satuan)}</td>
+                <td class="py-3.5 px-4 text-right text-xs whitespace-nowrap">${formatRupiah(a.hargaSatuan)}</td>
+                <td class="py-3.5 px-4 text-right text-xs sm:text-sm font-bold whitespace-nowrap">${formatRupiah((Number(a.jumlah) || 0) * (Number(a.hargaSatuan) || 0))}</td>
+                <td class="py-3.5 px-4 text-right whitespace-nowrap"><button onclick="openArkasModal('${a.id}')" class="p-1.5 text-slate-500 hover:text-blue-600"><i class="fa-solid fa-pen text-xs"></i></button><button onclick="deleteArkasItem('${a.id}')" class="p-1.5 text-slate-500 hover:text-rose-600"><i class="fa-solid fa-trash text-xs"></i></button></td>
+            </tr>`).join("");
+        }
+        function openArkasModal(id = null) {
+            document.getElementById("arkasEditId").value = id || "";
+            if (id) {
+                const a = state.arkasData.find(x => x.id === id); if (!a) return;
+                document.getElementById("arkasModalTitle").textContent = "Edit Rincian ARKAS";
+                document.getElementById("inpArkasBenahi").value = a.kegiatanBenahi; document.getElementById("inpArkasKegiatan").value = a.kegiatanArkas;
+                document.getElementById("inpArkasUraian").value = a.uraian; document.getElementById("inpArkasBulan").value = a.bulan;
+                document.getElementById("inpArkasJumlah").value = a.jumlah; document.getElementById("inpArkasSatuan").value = a.satuan; document.getElementById("inpArkasHarga").value = a.hargaSatuan;
+            } else { document.getElementById("arkasModalTitle").textContent = "Tambah Rincian ARKAS"; document.getElementById("arkasForm").reset(); document.getElementById("inpArkasJumlah").value = 1; document.getElementById("inpArkasSatuan").value = "Paket"; }
+            updateArkasModalPreview(); openModal("arkasModal");
+        }
+        function updateArkasModalPreview() {
+            const v = Number(document.getElementById("inpArkasJumlah")?.value) || 0, h = Number(document.getElementById("inpArkasHarga")?.value) || 0;
+            document.getElementById("arkasModalTotalPreview").textContent = formatRupiah(v * h);
+        }
+        function saveArkasItem(e) {
+            e.preventDefault();
+            const id = document.getElementById("arkasEditId").value;
+            const p = { kegiatanBenahi: document.getElementById("inpArkasBenahi").value.trim(), kegiatanArkas: document.getElementById("inpArkasKegiatan").value.trim(), uraian: document.getElementById("inpArkasUraian").value.trim(), bulan: document.getElementById("inpArkasBulan").value, jumlah: Number(document.getElementById("inpArkasJumlah").value) || 1, satuan: document.getElementById("inpArkasSatuan").value.trim() || "Paket", hargaSatuan: Number(document.getElementById("inpArkasHarga").value) || 0 };
+            if (id) { const idx = state.arkasData.findIndex(x => x.id === id); if (idx !== -1) state.arkasData[idx] = { ...state.arkasData[idx], ...p }; } else state.arkasData.push({ id: uid("arkas"), ...p });
+            closeModal("arkasModal"); saveState(); renderAll(); showToast("Rincian ARKAS disimpan.", "success");
+        }
+        function deleteArkasItem(id) { showConfirmModal("Hapus ARKAS?", "Item ini akan dihapus.", () => { state.arkasData = state.arkasData.filter(x => x.id !== id); saveState(); renderAll(); }); }
+
+        function openSchoolModal() {
+            document.getElementById("inpSchoolName").value = state.school.nama || ""; document.getElementById("inpNpsn").value = state.school.npsn || "";
+            document.getElementById("inpYear").value = state.school.tahun || "2026"; document.getElementById("inpPaguBos").value = state.school.paguBos || 0;
+            document.getElementById("inpKepsek").value = state.school.kepalaSekolah || ""; document.getElementById("inpBendahara").value = state.school.bendahara || "";
+            document.getElementById("inpKomite").value = state.school.komite || ""; document.getElementById("inpAlamat").value = state.school.alamat || "";
+            openModal("schoolModal");
+        }
+        function saveSchoolProfile(e) {
+            e.preventDefault();
+            state.school = { nama: document.getElementById("inpSchoolName").value.trim(), npsn: document.getElementById("inpNpsn").value.trim(), tahun: document.getElementById("inpYear").value.trim() || "2026", paguBos: Number(document.getElementById("inpPaguBos").value) || 0, kepalaSekolah: document.getElementById("inpKepsek").value.trim(), bendahara: document.getElementById("inpBendahara").value.trim(), komite: document.getElementById("inpKomite").value.trim(), alamat: document.getElementById("inpAlamat").value.trim() };
+            closeModal("schoolModal"); saveState(); renderAll(); showToast("Profil sekolah disimpan.", "success");
+        }
+        function saveSchoolProfile(e) {
+            e.preventDefault();
+            state.school = { nama: document.getElementById("inpSchoolName").value.trim(), npsn: document.getElementById("inpNpsn").value.trim(), tahun: document.getElementById("inpYear").value.trim() || "2026", paguBos: Number(document.getElementById("inpPaguBos").value) || 0, kepalaSekolah: document.getElementById("inpKepsek").value.trim(), bendahara: document.getElementById("inpBendahara").value.trim(), komite: document.getElementById("inpKomite").value.trim(), alamat: document.getElementById("inpAlamat").value.trim() };
+            const gasUrl = (document.getElementById("inpGasApiUrl").value || "").trim();
+            if (gasUrl) localStorage.setItem(GAS_URL_KEY, gasUrl);
+            else localStorage.removeItem(GAS_URL_KEY);
+            closeModal("schoolModal"); saveState(); renderAll(); showToast("Profil sekolah & koneksi API disimpan.", "success");
+        }
+
+        /* =========================================================
+           7. LAPORAN PBD LENGKAP & EKSPOR
+           ========================================================= */
+        function toggleLaporanEditor() {
+            document.getElementById("laporanMetaEditor")?.classList.toggle("hidden");
+            document.getElementById("inpLapKota").value = state.laporanMeta.kota || "";
+            document.getElementById("inpLapTanggal").value = state.laporanMeta.tanggal || "";
+            document.getElementById("inpLapPengantar").value = state.laporanMeta.kataPengantar || "";
+            document.getElementById("inpLapKesimpulan").value = state.laporanMeta.kesimpulan || "";
+        }
+        function saveLaporanMeta() {
+            state.laporanMeta = { kota: document.getElementById("inpLapKota").value, tanggal: document.getElementById("inpLapTanggal").value, kataPengantar: document.getElementById("inpLapPengantar").value, kesimpulan: document.getElementById("inpLapKesimpulan").value };
+            saveState(); renderLaporanPbd();
+        }
+        function renderLaporanPbd() {
+            const paper = document.getElementById("laporanDocumentPaper");
+            if (!paper) return;
+            const years = getRkjmYears(), schoolName = state.school.nama || "SDN 22 TANAH KERAS", npsn = state.school.npsn || "10301884", tahun = state.school.tahun || "2026";
+            const pagu = Number(state.school.paguBos) || 0, totalArkas = getTotalArkas(), sisaPagu = pagu - totalArkas;
+            const uniqueRapor = getUniqueIndicatorRows(state.raporData);
+            let cB = 0, cS = 0, cK = 0;
+            uniqueRapor.forEach(r => { const st = normalizeCapaian(r.capaian, r.skorIni); if (st === "Baik") cB++; else if (st === "Sedang") cS++; else cK++; });
+            const pengantar = state.laporanMeta.kataPengantar?.trim() || `Dokumen Laporan Perencanaan Berbasis Data (PBD) ini disusun oleh ${schoolName} (NPSN: ${npsn}) untuk Tahun Anggaran ${tahun} dan periode RKJM ${years[0]}–${years[3]}, merujuk pada ${uniqueRapor.length} indikator Rapor Pendidikan (${cB} Baik, ${cS} Sedang, ${cK} Kurang).`;
+            const kesimpulan = state.laporanMeta.kesimpulan?.trim() || `Satuan pendidikan menetapkan ${state.rkjmData.length} program RKJM, ${state.rktData.length} program RKT, dan ${state.arkasData.length} rincian ARKAS senilai ${formatRupiah(totalArkas)} dari Pagu BOS ${formatRupiah(pagu)}.`;
+            const raporRowsHtml = uniqueRapor.length ? uniqueRapor.map((r, i) => {
+                const d = computeItemDelta(r);
+                const akarDisplay = r.akarMasalah || r.kegiatanBenahi || `Perlu tindak lanjut pada indikator ${r.indikator}`;
+                return `<tr><td class="border border-slate-300 p-2 text-center">${i + 1}</td><td class="border border-slate-300 p-2 font-medium">${escapeHtml(r.kode ? `${r.kode} — ${r.indikator}` : r.indikator)}</td><td class="border border-slate-300 p-2 text-center">${formatScoreText(r.skorLalu)}</td><td class="border border-slate-300 p-2 text-center font-bold">${formatScoreText(r.skorIni)}</td><td class="border border-slate-300 p-2 text-center">${d !== null ? `${d > 0 ? "+" : ""}${d.toFixed(1)}` : "-"}</td><td class="border border-slate-300 p-2 text-center font-semibold">${escapeHtml(normalizeCapaian(r.capaian, r.skorIni))}</td><td class="border border-slate-300 p-2">${escapeHtml(akarDisplay)}</td></tr>`;
+            }).join("") : `<tr><td colspan="7" class="border border-slate-300 p-4 text-center text-slate-400">Belum ada data analisis Rapor Pendidikan.</td></tr>`;
+
+            const rkjmRowsHtml = state.rkjmData.length ? state.rkjmData.map((r, i) => `<tr><td class="border border-slate-300 p-2 text-center">${i + 1}</td><td class="border border-slate-300 p-2">${escapeHtml(r.standar)}</td><td class="border border-slate-300 p-2 font-medium">${escapeHtml(r.indikator)}</td><td class="border border-slate-300 p-2">${escapeHtml(r.program)}</td><td class="border border-slate-300 p-2 text-center">${escapeHtml(r.skorAwal)}</td><td class="border border-slate-300 p-2 text-center">${escapeHtml(r.target1)}</td><td class="border border-slate-300 p-2 text-center">${escapeHtml(r.target2)}</td><td class="border border-slate-300 p-2 text-center">${escapeHtml(r.target3)}</td><td class="border border-slate-300 p-2 text-center font-bold">${escapeHtml(r.target4)}</td><td class="border border-slate-300 p-2 text-right whitespace-nowrap">${formatRupiah(r.estimasiBiaya)}</td></tr>`).join("") : `<tr><td colspan="10" class="border border-slate-300 p-4 text-center text-slate-400">Belum ada program RKJM.</td></tr>`;
+            const rktRowsHtml = state.rktData.length ? state.rktData.map((r, i) => `<tr><td class="border border-slate-300 p-2 text-center">${i + 1}</td><td class="border border-slate-300 p-2 font-medium">${escapeHtml(r.identifikasi)}</td><td class="border border-slate-300 p-2">${escapeHtml(r.akarMasalah)}</td><td class="border border-slate-300 p-2">${escapeHtml(r.kegiatanBenahi)}</td><td class="border border-slate-300 p-2">${escapeHtml(r.implementasi)}</td><td class="border border-slate-300 p-2 text-center font-semibold">${escapeHtml(r.butuhBiaya)}</td></tr>`).join("") : `<tr><td colspan="6" class="border border-slate-300 p-4 text-center text-slate-400">Belum ada data RKT.</td></tr>`;
+            const arkasRowsHtml = state.arkasData.length ? state.arkasData.map((a, i) => `<tr><td class="border border-slate-300 p-2 text-center">${i + 1}</td><td class="border border-slate-300 p-2">${escapeHtml(a.kegiatanArkas)}</td><td class="border border-slate-300 p-2">${escapeHtml(a.uraian)}</td><td class="border border-slate-300 p-2 text-center">${escapeHtml(a.bulan)}</td><td class="border border-slate-300 p-2 text-center">${a.jumlah} ${escapeHtml(a.satuan)}</td><td class="border border-slate-300 p-2 text-right">${formatRupiah(a.hargaSatuan)}</td><td class="border border-slate-300 p-2 text-right font-bold">${formatRupiah((Number(a.jumlah) || 0) * (Number(a.hargaSatuan) || 0))}</td></tr>`).join("") : `<tr><td colspan="7" class="border border-slate-300 p-4 text-center text-slate-400">Belum ada data ARKAS.</td></tr>`;
+            const kota = state.laporanMeta.kota || "Padang";
+            const tgl = state.laporanMeta.tanggal || new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric" }).format(new Date());
+
+            paper.innerHTML = `
+                <div class="text-center border-b-2 border-slate-800 pb-5 space-y-1">
+                    <p class="text-xs font-semibold uppercase tracking-widest text-slate-500">Dokumen Perencanaan Satuan Pendidikan</p>
+                    <h1 class="text-xl sm:text-2xl font-extrabold uppercase text-slate-900">LAPORAN PERENCANAAN BERBASIS DATA (PBD)</h1>
+                    <h2 class="text-sm sm:text-base font-bold uppercase text-blue-800">ANALISIS RAPOR PENDIDIKAN, RKJM (${years[0]}–${years[3]}), RKT &amp; ARKAS TAHUN ${escapeHtml(tahun)}</h2>
+                    <p class="text-sm font-bold text-slate-800 pt-1">${escapeHtml(schoolName)} (NPSN: ${escapeHtml(npsn)})</p>
+                </div>
+                <section class="space-y-3"><h3 class="text-sm sm:text-base font-bold uppercase border-b pb-1.5">BAB I. PENDAHULUAN</h3><p class="text-xs sm:text-sm leading-relaxed text-justify">${escapeHtml(pengantar)}</p></section>
+                <section class="space-y-3"><h3 class="text-sm sm:text-base font-bold uppercase border-b pb-1.5">BAB II. HASIL ANALISIS RAPOR PENDIDIKAN</h3><div class="overflow-x-auto"><table class="w-full border-collapse text-[11px]"><thead><tr class="bg-slate-100"><th class="border border-slate-300 p-2 w-8">No</th><th class="border border-slate-300 p-2 text-left">Indikator</th><th class="border border-slate-300 p-2">Skor Lalu</th><th class="border border-slate-300 p-2">Skor Ini</th><th class="border border-slate-300 p-2">Delta</th><th class="border border-slate-300 p-2">Capaian</th><th class="border border-slate-300 p-2 text-left">Akar Masalah</th></tr></thead><tbody>${raporRowsHtml}</tbody></table></div></section>
+                <section class="space-y-3 report-page-break"><h3 class="text-sm sm:text-base font-bold uppercase border-b pb-1.5">BAB III. RKJM (${years[0]}–${years[3]})</h3><div class="overflow-x-auto"><table class="w-full border-collapse text-[11px]"><thead><tr class="bg-slate-100"><th class="border border-slate-300 p-2 w-8">No</th><th class="border border-slate-300 p-2 text-left">SNP</th><th class="border border-slate-300 p-2 text-left">Indikator</th><th class="border border-slate-300 p-2 text-left">Program</th><th class="border border-slate-300 p-2">Awal</th><th class="border border-slate-300 p-2">${years[0]}</th><th class="border border-slate-300 p-2">${years[1]}</th><th class="border border-slate-300 p-2">${years[2]}</th><th class="border border-slate-300 p-2">${years[3]}</th><th class="border border-slate-300 p-2 text-right">Est. Biaya</th></tr></thead><tbody>${rkjmRowsHtml}</tbody></table></div></section>
+                <section class="space-y-3"><h3 class="text-sm sm:text-base font-bold uppercase border-b pb-1.5">BAB IV. RKT TAHUN ${escapeHtml(tahun)}</h3><div class="overflow-x-auto"><table class="w-full border-collapse text-[11px]"><thead><tr class="bg-slate-100"><th class="border border-slate-300 p-2 w-8">No</th><th class="border border-slate-300 p-2 text-left">Identifikasi</th><th class="border border-slate-300 p-2 text-left">Akar Masalah</th><th class="border border-slate-300 p-2 text-left">Kegiatan Benahi</th><th class="border border-slate-300 p-2 text-left">Implementasi</th><th class="border border-slate-300 p-2">Biaya?</th></tr></thead><tbody>${rktRowsHtml}</tbody></table></div></section>
+                <section class="space-y-3 report-page-break"><h3 class="text-sm sm:text-base font-bold uppercase border-b pb-1.5">BAB V. RINCIAN ARKAS TAHUN ${escapeHtml(tahun)}</h3><div class="overflow-x-auto"><table class="w-full border-collapse text-[11px]"><thead><tr class="bg-slate-100"><th class="border border-slate-300 p-2 w-8">No</th><th class="border border-slate-300 p-2 text-left">Kegiatan ARKAS</th><th class="border border-slate-300 p-2 text-left">Uraian</th><th class="border border-slate-300 p-2">Bulan</th><th class="border border-slate-300 p-2">Volume</th><th class="border border-slate-300 p-2 text-right">Harga</th><th class="border border-slate-300 p-2 text-right">Total</th></tr></thead><tbody>${arkasRowsHtml}<tr class="bg-slate-50 font-bold"><td colspan="6" class="border border-slate-300 p-2 text-right">TOTAL ARKAS</td><td class="border border-slate-300 p-2 text-right">${formatRupiah(totalArkas)}</td></tr><tr><td colspan="6" class="border border-slate-300 p-2 text-right">SISA PAGU</td><td class="border border-slate-300 p-2 text-right">${formatRupiah(sisaPagu)}</td></tr></tbody></table></div></section>
+                <section class="space-y-4 avoid-break"><h3 class="text-sm sm:text-base font-bold uppercase border-b pb-1.5">BAB VI. KESIMPULAN &amp; PENGESAHAN</h3><p class="text-xs sm:text-sm leading-relaxed text-justify">${escapeHtml(kesimpulan)}</p>
+                <div class="pt-6 text-xs"><p class="text-right mb-6">${escapeHtml(kota)}, ${escapeHtml(tgl)}</p><div class="grid grid-cols-3 gap-6 text-center"><div><p>Ketua Komite,</p><div class="h-16"></div><p class="font-bold underline">${escapeHtml(state.school.komite || "..................")}</p></div><div><p>Kepala Sekolah,</p><div class="h-16"></div><p class="font-bold underline">${escapeHtml(state.school.kepalaSekolah || "..................")}</p></div><div><p>Bendahara BOS,</p><div class="h-16"></div><p class="font-bold underline">${escapeHtml(state.school.bendahara || "..................")}</p></div></div></div></section>`;
+        }
+        function printLaporanPbd() { switchTab("laporan"); setTimeout(() => window.print(), 250); }
+        function exportLaporanPbdToWord() {
+            const p = document.getElementById("laporanDocumentPaper"); if (!p) return;
+            const blob = new Blob(["\ufeff", `<html><head><meta charset="utf-8"><style>table{width:100%;border-collapse:collapse;}th,td{border:1px solid #64748b;padding:5px;font-size:10pt;}</style></head><body>${p.innerHTML}</body></html>`], { type: "application/msword" });
+            const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = `Laporan_PBD_${(state.school.nama || "Sekolah").replace(/[^a-zA-Z0-9_-]/g, "_")}.doc`; a.click(); URL.revokeObjectURL(url);
+        }
+        function exportRingkasanArkasToWord() {
+            const area = document.getElementById("ringkasanArkasDocArea");
+            if (!area) return;
+            const name = state.school.nama || "SDN 22 TANAH KERAS";
+            const npsn = state.school.npsn || "10301884";
+            const year = state.school.tahun || "2026";
+            const total = formatRupiah(getTotalArkas());
+            const safeName = name.replace(/[^a-zA-Z0-9_-]/g, "_");
+            const htmlDoc = `
+                <html xmlns:o="urn:schemas-microsoft-com:office:office"
+                      xmlns:w="urn:schemas-microsoft-com:office:word"
+                      xmlns="http://www.w3.org/TR/REC-html40">
+                <head>
+                    <meta charset="utf-8">
+                    <title>Ringkasan RKT & Rencana ARKAS - ${escapeHtml(name)}</title>
+                    <style>
+                        body { font-family: Calibri, Arial, sans-serif; font-size: 10.5pt; color: #1e293b; }
+                        h3 { text-align: center; margin: 0 0 4px 0; font-size: 14pt; text-transform: uppercase; }
+                        p.sub { text-align: center; margin: 0 0 16px 0; font-size: 11pt; font-weight: bold; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 9.5pt; }
+                        th, td { border: 1px solid #64748b; padding: 6px; vertical-align: top; }
+                        th { background-color: #f1f5f9; font-weight: bold; }
+                        .tfoot-row td { background-color: #f8fafc; font-weight: bold; }
+                        .sig-table { width: 100%; border: none; margin-top: 32px; }
+                        .sig-table td { border: none; text-align: center; width: 50%; vertical-align: top; }
+                    </style>
+                </head>
+                <body>
+                    <h3>RINGKASAN DOKUMEN RKT &amp; RENCANA ARKAS</h3>
+                    <p class="sub">${escapeHtml(name)} (NPSN: ${escapeHtml(npsn)}) — Tahun Anggaran ${escapeHtml(year)}</p>
+                    ${area.querySelector("table")?.outerHTML || ""}
+                    <table>
+                        <tr class="tfoot-row">
+                            <td style="text-align:right; width:82%;">TOTAL RENCANA ANGGARAN ARKAS</td>
+                            <td style="text-align:right; width:18%;">${total}</td>
+                        </tr>
+                    </table>
+                    <table class="sig-table">
+                        <tr>
+                            <td>
+                                Mengetahui,<br>
+                                <strong>Kepala Satuan Pendidikan</strong><br><br><br><br>
+                                <u><strong>${escapeHtml(state.school.kepalaSekolah || "................................")}</strong></u>
+                            </td>
+                            <td>
+                                Disusun oleh,<br>
+                                <strong>Bendahara BOS / Tim PBD</strong><br><br><br><br>
+                                <u><strong>${escapeHtml(state.school.bendahara || "................................")}</strong></u>
+                            </td>
+                        </tr>
+                    </table>
+                </body>
+                </html>
+            `;
+            const blob = new Blob(["\ufeff", htmlDoc], { type: "application/msword" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `Ringkasan_RKT_ARKAS_${safeName}_${year}.doc`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("Ringkasan Dokumen RKT & Rencana ARKAS (.doc) berhasil diunduh.", "success");
+        }
+        function renderExportSummary() {
+            document.getElementById("expCountRapor").textContent = getUniqueIndicatorRows(state.raporData).length;
+            document.getElementById("expCountRkjm").textContent = state.rkjmData.length;
+            document.getElementById("expCountRkt").textContent = state.rktData.length;
+            document.getElementById("expCountArkas").textContent = state.arkasData.length;
+            document.getElementById("expTotalArkas").textContent = formatRupiah(getTotalArkas());
+            const tbody = document.getElementById("printSummaryBody");
+            if (!state.arkasData.length) { tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">Belum ada rincian ARKAS.</td></tr>`; return; }
+            tbody.innerHTML = state.arkasData.map((a, i) => `<tr><td class="p-2.5">${i + 1}</td><td class="p-2.5">${escapeHtml(a.kegiatanArkas)}</td><td class="p-2.5">${escapeHtml(a.uraian)}</td><td class="p-2.5 text-center">${escapeHtml(a.bulan)}</td><td class="p-2.5 text-center">${a.jumlah} ${escapeHtml(a.satuan)}</td><td class="p-2.5 text-right">${formatRupiah(a.hargaSatuan)}</td><td class="p-2.5 text-right font-bold">${formatRupiah((Number(a.jumlah) || 0) * (Number(a.hargaSatuan) || 0))}</td></tr>`).join("");
+        }
+        function exportAllToExcel() {
+            if (typeof XLSX === "undefined") { showToast("Library XLSX belum siap.", "error"); return; }
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.raporData.length ? state.raporData.map((r, i) => ({ No: i + 1, Kode: r.kode, Indikator: r.indikator, Skor_Lalu: r.skorLalu, Skor_Ini: r.skorIni, Delta: computeItemDelta(r), Capaian: r.capaian, Akar_Masalah: r.akarMasalah, Kegiatan_Benahi: r.kegiatanBenahi, Inspirasi_Benahi: r.inspirasiBenahi })) : [{ Info: "Kosong" }]), "1. Analisis Rapor");
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.rkjmData.length ? state.rkjmData : [{ Info: "Kosong" }]), "2. Lembar Kerja RKJM");
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.rktData.length ? state.rktData : [{ Info: "Kosong" }]), "3. Lembar Kerja RKT");
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.arkasData.length ? state.arkasData : [{ Info: "Kosong" }]), "4. Lembar Kerja ARKAS");
+            XLSX.writeFile(wb, `RKJM_RKT_ARKAS_${(state.school.nama || "Sekolah").replace(/[^a-zA-Z0-9_-]/g, "_")}.xlsx`);
+            showToast("Excel 4-Sheet berhasil diunduh!", "success");
+        }
+        function downloadBlankTemplate() {
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["Kode Indikator", "Nama Indikator", "Skor Tahun Lalu", "Skor Tahun Ini", "Perubahan Skor", "Label Capaian", "Akar Masalah", "Kegiatan Benahi", "Inspirasi Kegiatan Benahi", "Padanan Kegiatan ARKAS"]]), "Template Rapor");
+            XLSX.writeFile(wb, "Template_Kosong_Rapor_Pendidikan.xlsx");
+        }
+        function confirmClearAllData() {
+            showConfirmModal("Kosongkan Semua Data?", "Semua data akan dihapus permanen.", () => {
+                resetToEmptyState(); uploadedWorkbook = null; parsedPreviewRows = [];
+                document.getElementById("sheetSelectorBox")?.classList.add("hidden");
+                document.getElementById("importPreviewBox")?.classList.add("hidden");
+                renderAll(); showToast("Data dikosongkan.", "info");
+            });
+        }
+
+        /* =========================================================
+           8. IMPOR EXCEL MULTI-SHEET (PERBAIKAN PENCOCOKAN AKAR & BENAHI)
+           ========================================================= */
+        function setupDragAndDrop() {
+            const dz = document.getElementById("dropZone"); if (!dz) return;
+            ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("border-blue-500", "bg-blue-50/70"); }));
+            ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("border-blue-500", "bg-blue-50/70"); }));
+            dz.addEventListener("drop", e => { const f = e.dataTransfer?.files?.[0]; if (f) processExcelFile(f); });
+        }
+        function handleFileSelect(e) { const f = e.target?.files?.[0]; if (f) processExcelFile(f); }
+        function processExcelFile(file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    uploadedWorkbook = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+                    const names = uploadedWorkbook.SheetNames || [];
+                    if (!names.length) { showToast("Sheet tidak ditemukan.", "error"); return; }
+                    document.getElementById("loadedFileName").textContent = file.name;
+                    document.getElementById("sheetSelectorBox").classList.remove("hidden");
+                    buildCrossSheetLookups(uploadedWorkbook);
+                    const sel = document.getElementById("sheetSelect");
+                    sel.innerHTML = (names.length > 1 ? `<option value="__ALL_SHEETS__">Semua Sheet (Gabungan Otomatis — ${names.length} Sheet)</option>` : "") + names.map(n => `<option value="${escapeHtml(n)}">Sheet: ${escapeHtml(n)}</option>`).join("");
+                    sel.value = names.length > 1 ? "__ALL_SHEETS__" : names[0];
+                    parseSelectedSheet();
+                    showToast(`File "${file.name}" berhasil dibaca.`, "success");
+                } catch (err) { console.error(err); showToast("Gagal membaca file Excel.", "error"); }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+        function sheetToMatrixWithMerges(ws) {
+            const m = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "", raw: true });
+            (ws["!merges"] || []).forEach(rg => {
+                const sv = m[rg.s.r]?.[rg.s.c];
+                if (sv === undefined || sv === null || String(sv).trim() === "") return;
+                for (let r = rg.s.r; r <= rg.e.r; r++) { if (!m[r]) m[r] = []; for (let c = rg.s.c; c <= rg.e.c; c++) if (m[r][c] === undefined || m[r][c] === null || String(m[r][c]).trim() === "") m[r][c] = sv; }
+            });
+            return m;
+        }
+        function detectHeaderAndColumns(matrix) {
+            let bestRow = -1, bestScore = -1;
+            const pats = [/^(no|nomor)$/i, /kode/i, /indikator|identifikasi/i, /capaian|label/i, /skor|nilai/i, /perubahan|delta/i, /akar\s*masalah/i, /benahi/i, /inspirasi|implementasi/i, /arkas/i];
+            for (let r = 0; r < Math.min(matrix.length, 45); r++) {
+                const row = matrix[r] || [];
+                const ne = row.map(c => String(c || "").trim()).filter(Boolean);
+                if (ne.length < 2) continue;
+                let sc = 0; const mt = new Set();
+                row.forEach(cell => { const t = String(cell || "").trim(); if (!t || t.length > 110) return; pats.forEach((p, idx) => { if (p.test(t)) { mt.add(idx); sc += 2; } }); });
+                if (mt.size >= 2) sc += mt.size * 3;
+                if (sc > bestScore) { bestScore = sc; bestRow = r; }
+            }
+            if (bestRow === -1 || bestScore < 4) return null;
+            const r1 = matrix[bestRow] || [], r2 = matrix[bestRow + 1] || [];
+            const mergeSub = r2.filter(c => { const t = String(c || "").trim(); return t && t.length < 55 && /(tahun|202\d|skor|delta|capaian|indikator|akar|benahi|inspirasi|arkas)/i.test(t); }).length >= 2 && !r2.some(c => /^[A-E]\.\d+/i.test(String(c || "").trim()));
+            const headers = [];
+            for (let c = 0; c < Math.max(r1.length, r2.length); c++) {
+                const h1 = String(r1[c] || "").replace(/\s+/g, " ").trim(), h2 = mergeSub ? String(r2[c] || "").replace(/\s+/g, " ").trim() : "";
+                headers.push(h1 && h2 && h1.toLowerCase() !== h2.toLowerCase() ? `${h1} - ${h2}` : (h1 || h2 || `Kolom ${c + 1}`));
+            }
+            const fc = (rxs, ex = null) => { for (const rx of rxs) { const i = headers.findIndex(h => rx.test(h) && (!ex || !ex.test(h))); if (i !== -1) return i; } return -1; };
+            return {
+                headerRowIdx: bestRow, dataStartRow: mergeSub ? bestRow + 2 : bestRow + 1, headers,
+                colMap: {
+                    kode: fc([/^kode(\s*indikator)?$/i, /\bkode\b/i], /arkas|kegiatan/i),
+                    indikator: fc([/^indikator(\s*prioritas)?$/i, /nama\s*indikator/i, /^identifikasi/i, /indikator/i], /akar|sub|benahi|definisi|kode/i),
+                    skorIni: fc([/skor\s*(rapor\s*)?(tahun\s*)?(ini|202[4-9]|terbaru)/i, /^skor$/i, /skor\s*rapor/i], /lalu|sebelum|perubahan|delta|202[0-3]/i),
+                    skorLalu: fc([/skor\s*(rapor\s*)?(tahun\s*)?(lalu|sebelumnya|202[0-4])/i, /tahun\s*lalu/i], /perubahan|delta/i),
+                    delta: fc([/perubahan\s*skor/i, /\bdelta\b/i, /perubahan/i], /capaian/i),
+                    capaian: fc([/label\s*capaian/i, /^capaian$/i, /capaian/i], /lalu|sebelum|perubahan|definisi/i),
+                    akar: fc([/akar\s*masalah/i, /sub\s*indikator\s*akar/i, /masalah\s*utama/i], /definisi/i),
+                    benahi: fc([/^kegiatan\s*benahi$/i, /program\s*benahi/i, /kegiatan\s*benahi/i], /inspirasi|arkas|implementasi/i),
+                    inspirasi: fc([/inspirasi\s*(kegiatan\s*)?benahi/i, /penjelasan\s*implementasi/i, /implementasi/i]),
+                    arkas: fc([/kegiatan\s*arkas/i, /\barkas\b/i])
+                }
+            };
+        }
+        function buildCrossSheetLookups(wb) {
+            workbookScoreLookup = { byCode: {}, byName: {}, sourceSheet: null };
+            workbookRecLookup = { byCode: {}, byName: {}, sourceSheet: null };
+            (wb.SheetNames || []).forEach(sn => {
+                if (/panduan|petunjuk|cara|cover|sampul|gloss|kamus/i.test(sn)) return;
+                const m = sheetToMatrixWithMerges(wb.Sheets[sn]), info = detectHeaderAndColumns(m);
+                if (!info) return;
+                const { dataStartRow, colMap } = info;
+                const hasScores = colMap.skorIni !== -1 || colMap.capaian !== -1;
+                const hasRecs = colMap.akar !== -1 || colMap.benahi !== -1 || colMap.inspirasi !== -1;
+                for (let r = dataStartRow; r < m.length; r++) {
+                    const row = m[r] || [];
+                    const rk = colMap.kode !== -1 ? String(row[colMap.kode] || "").trim() : "";
+                    const ri = colMap.indikator !== -1 ? String(row[colMap.indikator] || "").trim() : "";
+                    if (!rk && !ri) continue;
+                    const pk = extractIndicatorCode(rk), pi = extractIndicatorCode(ri);
+                    const code = pk.code || pi.code, cn = pi.cleanName || pk.cleanName || ri || rk, nk = normalizeIndicatorKey(cn);
+                    if (hasScores) {
+                        const sIni = colMap.skorIni !== -1 ? parseNullableNumber(row[colMap.skorIni]) : null;
+                        const sLalu = colMap.skorLalu !== -1 ? parseNullableNumber(row[colMap.skorLalu]) : null;
+                        const d = colMap.delta !== -1 ? parseDeltaValue(row[colMap.delta]) : null;
+                        const cr = colMap.capaian !== -1 ? String(row[colMap.capaian] || "").trim() : "";
+                        if (sIni !== null || cr) {
+                            const ent = { kode: code, indikator: cn, skorIni: sIni, skorLalu: sLalu, delta: d, capaianRaw: cr, capaian: normalizeCapaian(cr, sIni), sourceSheet: sn };
+                            if (code && !workbookScoreLookup.byCode[code]) { workbookScoreLookup.byCode[code] = ent; workbookScoreLookup.sourceSheet = workbookScoreLookup.sourceSheet || sn; }
+                            if (nk && !workbookScoreLookup.byName[nk]) { workbookScoreLookup.byName[nk] = ent; workbookScoreLookup.sourceSheet = workbookScoreLookup.sourceSheet || sn; }
+                        }
+                    }
+                    if (hasRecs) {
+                        const akar = colMap.akar !== -1 ? String(row[colMap.akar] || "").trim() : "";
+                        const benahi = colMap.benahi !== -1 ? String(row[colMap.benahi] || "").trim() : "";
+                        const inspirasi = colMap.inspirasi !== -1 ? String(row[colMap.inspirasi] || "").trim() : "";
+                        const arkas = colMap.arkas !== -1 ? String(row[colMap.arkas] || "").trim() : "";
+                        if (akar || benahi || inspirasi) {
+                            const rec = { akar, benahi, inspirasi, arkas, sourceSheet: sn };
+                            const merge = target => {
+                                if (!target.akar && akar) target.akar = akar;
+                                if (!target.benahi && benahi) target.benahi = benahi;
+                                if (!target.inspirasi && inspirasi) target.inspirasi = inspirasi;
+                                if (!target.arkas && arkas) target.arkas = arkas;
+                            };
+                            if (code) { if (!workbookRecLookup.byCode[code]) workbookRecLookup.byCode[code] = { ...rec }; else merge(workbookRecLookup.byCode[code]); workbookRecLookup.sourceSheet = workbookRecLookup.sourceSheet || sn; }
+                            if (nk) { if (!workbookRecLookup.byName[nk]) workbookRecLookup.byName[nk] = { ...rec }; else merge(workbookRecLookup.byName[nk]); workbookRecLookup.sourceSheet = workbookRecLookup.sourceSheet || sn; }
+                        }
+                    }
+                }
+            });
+        }
+        function findRecMatch(kode, nameKey) {
+            if (kode && workbookRecLookup.byCode[kode]) return workbookRecLookup.byCode[kode];
+            if (nameKey && workbookRecLookup.byName[nameKey]) return workbookRecLookup.byName[nameKey];
+            if (nameKey && nameKey.length >= 6) {
+                for (const k of Object.keys(workbookRecLookup.byName)) {
+                    if (k.length >= 6 && (k.includes(nameKey) || nameKey.includes(k))) return workbookRecLookup.byName[k];
+                }
+            }
+            return null;
+        }
+        function extractRowsFromSheet(wb, sn, customColMap = null) {
+            const ws = wb.Sheets[sn]; if (!ws) return { rows: [], context: null };
+            const m = sheetToMatrixWithMerges(ws), info = detectHeaderAndColumns(m);
+            if (!info) return { rows: [], context: null };
+            const colMap = customColMap || info.colMap, rows = [];
+            let ck = "", ci = "", ca = "";
+            for (let r = info.dataStartRow; r < m.length; r++) {
+                const row = m[r] || [];
+                if (!row.map(c => String(c || "").trim()).filter(Boolean).length) continue;
+                let rk = colMap.kode !== -1 ? String(row[colMap.kode] || "").trim() : "";
+                let ri = colMap.indikator !== -1 ? String(row[colMap.indikator] || "").trim() : "";
+                let akar = colMap.akar !== -1 ? String(row[colMap.akar] || "").trim() : "";
+                const benahi = colMap.benahi !== -1 ? String(row[colMap.benahi] || "").trim() : "";
+                const inspirasi = colMap.inspirasi !== -1 ? String(row[colMap.inspirasi] || "").trim() : "";
+                const arkas = colMap.arkas !== -1 ? String(row[colMap.arkas] || "").trim() : "";
+                if (/^(nama\s*indikator|indikator|identifikasi)$/i.test(ri)) continue;
+                if (!ri && !rk && (akar || benahi || inspirasi) && ci) { rk = ck; ri = ci; if (!akar) akar = ca; }
+                if (!ri && !rk) continue;
+                const pk = extractIndicatorCode(rk), pi = extractIndicatorCode(ri);
+                const kode = pk.code || pi.code || (/^[A-E]\.\d+/i.test(rk) ? rk.toUpperCase() : "");
+                const indikator = pi.cleanName || pk.cleanName || ri || rk;
+                const nk = normalizeIndicatorKey(indikator);
+                if (indikator.length < 3 || /^(catatan|sumber|keterangan|total|rata-rata)$/i.test(indikator)) continue;
+                ck = kode; ci = indikator; if (akar) ca = akar;
+
+                let sIni = colMap.skorIni !== -1 ? parseNullableNumber(row[colMap.skorIni]) : null;
+                let sLalu = colMap.skorLalu !== -1 ? parseNullableNumber(row[colMap.skorLalu]) : null;
+                let d = colMap.delta !== -1 ? parseDeltaValue(row[colMap.delta]) : null;
+                let cr = colMap.capaian !== -1 ? String(row[colMap.capaian] || "").trim() : "";
+                const sm = (kode && workbookScoreLookup.byCode[kode]) || (nk && workbookScoreLookup.byName[nk]);
+                if (sm) { if (sIni === null && sm.skorIni !== null) sIni = sm.skorIni; if (sLalu === null && sm.skorLalu !== null) sLalu = sm.skorLalu; if (d === null && sm.delta !== null) d = sm.delta; if (!cr && sm.capaianRaw) cr = sm.capaianRaw; }
+                const rm = findRecMatch(kode, nk);
+                let finalAkar = akar || (rm ? rm.akar : "");
+                let finalBenahi = benahi || (rm ? rm.benahi : "");
+                let finalInspirasi = inspirasi || (rm ? rm.inspirasi : "");
+                let finalArkas = arkas || (rm ? rm.arkas : "");
+                if (!finalAkar && !finalBenahi && !finalInspirasi) {
+                    const st = normalizeCapaian(cr, sIni);
+                    if (st === "Kurang" || st === "Sedang") {
+                        finalAkar = `Perlu analisis mendalam pada indikator ${indikator} (tidak ditemukan baris akar masalah di sheet Rekomendasi).`;
+                        finalBenahi = `Peningkatan mutu dan kompetensi GTK terkait ${indikator}`;
+                        finalInspirasi = `Lakukan refleksi bersama di Komunitas Belajar (Kombel) sekolah dan susun rencana perbaikan pembelajaran untuk ${indikator}.`;
+                    }
+                }
+                if (d === null && sIni !== null && sLalu !== null) d = Number((sIni - sLalu).toFixed(2));
+                rows.push({ id: uid("rapor"), kode, indikator, skorIni: sIni, skorLalu: sLalu, delta: d, capaian: normalizeCapaian(cr, sIni), capaianRaw: cr || normalizeCapaian(cr, sIni), akarMasalah: finalAkar, kegiatanBenahi: finalBenahi, inspirasiBenahi: finalInspirasi, kegiatanArkas: finalArkas, sumberSheet: sn });
+            }
+            return { rows, context: { sheetName: sn, headerRowIdx: info.headerRowIdx, headers: info.headers, colMap } };
+        }
+        function parseSelectedSheet(customColMap = null) {
+            if (!uploadedWorkbook) return;
+            const sel = document.getElementById("sheetSelect")?.value;
+            const statusBox = document.getElementById("crossSheetStatus"), statusText = document.getElementById("crossSheetStatusText");
+            if (sel === "__ALL_SHEETS__") {
+                const combined = [], seen = new Set(), used = [];
+                const ordered = [...uploadedWorkbook.SheetNames].sort((a, b) => {
+                    const p = n => /rekomendasi\s*prioritas/i.test(n) ? 1 : (/rekomendasi/i.test(n) ? 2 : (/laporan\s*rapor|rapor/i.test(n) ? 3 : 4));
+                    return p(a) - p(b);
+                });
+                ordered.forEach(sn => {
+                    if (/panduan|petunjuk|cara|cover|sampul|gloss|kamus|lembar\s*kerja\s*rkt|arkas/i.test(sn)) return;
+                    const { rows } = extractRowsFromSheet(uploadedWorkbook, sn);
+                    if (!rows.length) return;
+                    used.push(`${sn} (${rows.length})`);
+                    rows.forEach(row => {
+                        const bk = (row.kode || normalizeIndicatorKey(row.indikator)).toLowerCase();
+                        const dk = `${bk}|${(row.akarMasalah || "").toLowerCase().slice(0, 40)}|${(row.kegiatanBenahi || "").toLowerCase().slice(0, 40)}`;
+                        if (/laporan\s*rapor/i.test(sn) && Array.from(seen).some(k => k.startsWith(`${bk}|`)) && !row.kegiatanBenahi) return;
+                        if (!seen.has(dk)) { seen.add(dk); combined.push(row); }
+                    });
+                });
+                parsedPreviewRows = combined; currentSheetContext = null;
+                document.getElementById("columnMappingBox")?.classList.add("hidden");
+                statusBox.classList.remove("hidden"); statusText.textContent = `Mode Gabungan Otomatis membaca ${used.length} sheet: ${used.join(", ")}.`;
+            } else {
+                const { rows, context } = extractRowsFromSheet(uploadedWorkbook, sel, customColMap);
+                parsedPreviewRows = rows; currentSheetContext = context; populateColumnMappingControls();
+                statusBox.classList.add("hidden");
+            }
+            renderImportPreview();
+        }
+        function toggleColumnMappingBox() {
+            if (document.getElementById("sheetSelect")?.value === "__ALL_SHEETS__") { showToast("Pilih sheet tunggal untuk pemetaan kolom manual.", "info"); return; }
+            document.getElementById("columnMappingBox")?.classList.toggle("hidden");
+            populateColumnMappingControls();
+        }
+        function populateColumnMappingControls() {
+            if (!currentSheetContext) return;
+            document.getElementById("detectedHeaderRowInfo").textContent = `Baris header: ke-${currentSheetContext.headerRowIdx + 1}`;
+            const opt = `<option value="-1">-- Tidak Dipetakan --</option>` + currentSheetContext.headers.map((h, i) => `<option value="${i}">Kolom ${i + 1}: ${escapeHtml(h)}</option>`).join("");
+            const map = { mapColIndikator: "indikator", mapColSkorIni: "skorIni", mapColSkorLalu: "skorLalu", mapColDelta: "delta", mapColCapaian: "capaian", mapColAkar: "akar", mapColBenahi: "benahi", mapColInspirasi: "inspirasi", mapColArkas: "arkas" };
+            Object.entries(map).forEach(([id, k]) => { const el = document.getElementById(id); if (el) { el.innerHTML = opt; el.value = String(currentSheetContext.colMap[k] ?? -1); } });
+        }
+        function applyManualColumnMapping() {
+            if (!currentSheetContext) return;
+            parseSelectedSheet({ kode: currentSheetContext.colMap.kode, indikator: +document.getElementById("mapColIndikator").value, skorIni: +document.getElementById("mapColSkorIni").value, skorLalu: +document.getElementById("mapColSkorLalu").value, delta: +document.getElementById("mapColDelta").value, capaian: +document.getElementById("mapColCapaian").value, akar: +document.getElementById("mapColAkar").value, benahi: +document.getElementById("mapColBenahi").value, inspirasi: +document.getElementById("mapColInspirasi").value, arkas: +document.getElementById("mapColArkas").value });
+            showToast("Pemetaan kolom diterapkan.", "success");
+        }
+        function renderImportPreview() {
+            document.getElementById("importPreviewBox")?.classList.remove("hidden");
+            document.getElementById("previewRowCount").textContent = parsedPreviewRows.length;
+            const tbody = document.getElementById("importPreviewBody");
+            if (!parsedPreviewRows.length) { tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Tidak ada baris terdeteksi.</td></tr>`; return; }
+            tbody.innerHTML = parsedPreviewRows.slice(0, 35).map(r => `<tr class="hover:bg-slate-50 align-top">
+                <td class="py-2 px-3 font-bold">${escapeHtml(r.kode || "-")}</td>
+                <td class="py-2 px-3 font-medium">${escapeHtml(r.indikator)}</td>
+                <td class="py-2 px-3 text-center">${formatScoreText(r.skorIni)}</td>
+                <td class="py-2 px-3">${getStatusBadge(r.capaian)}</td>
+                <td class="py-2 px-3 text-slate-600 max-w-xs">${escapeHtml(r.akarMasalah || "-")}</td>
+                <td class="py-2 px-3 text-slate-600 max-w-xs"><div class="font-medium text-slate-800">${escapeHtml(r.kegiatanBenahi || "-")}</div></td>
+            </tr>`).join("");
+        }
+        function confirmImportData() {
+            if (!parsedPreviewRows.length) { showToast("Tidak ada data valid.", "warning"); return; }
+            state.raporData = parsedPreviewRows.map(r => ({ ...r, id: uid("rapor") }));
+            saveState(); renderAll(); showToast(`Berhasil menganalisis ${state.raporData.length} baris!`, "success"); switchTab("identifikasi");
+        }
+
+        window.onload = function () {
+            checkAuth();
+            setupDragAndDrop();
+            renderAll();
+            switchTab(state.activeTab || "dashboard");
+            if (sessionStorage.getItem(AUTH_KEY) === "true") {
+                loadFromCloudIfAvailable(true);
+            }
+        };
+    </script>
+</body>
+</html>
