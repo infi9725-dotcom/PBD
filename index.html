@@ -1814,14 +1814,6 @@
             state.school = { nama: document.getElementById("inpSchoolName").value.trim(), npsn: document.getElementById("inpNpsn").value.trim(), tahun: document.getElementById("inpYear").value.trim() || "2026", paguBos: Number(document.getElementById("inpPaguBos").value) || 0, kepalaSekolah: document.getElementById("inpKepsek").value.trim(), bendahara: document.getElementById("inpBendahara").value.trim(), komite: document.getElementById("inpKomite").value.trim(), alamat: document.getElementById("inpAlamat").value.trim() };
             closeModal("schoolModal"); saveState(); renderAll(); showToast("Profil sekolah disimpan.", "success");
         }
-        function saveSchoolProfile(e) {
-            e.preventDefault();
-            state.school = { nama: document.getElementById("inpSchoolName").value.trim(), npsn: document.getElementById("inpNpsn").value.trim(), tahun: document.getElementById("inpYear").value.trim() || "2026", paguBos: Number(document.getElementById("inpPaguBos").value) || 0, kepalaSekolah: document.getElementById("inpKepsek").value.trim(), bendahara: document.getElementById("inpBendahara").value.trim(), komite: document.getElementById("inpKomite").value.trim(), alamat: document.getElementById("inpAlamat").value.trim() };
-            const gasUrl = (document.getElementById("inpGasApiUrl").value || "").trim();
-            if (gasUrl) localStorage.setItem(GAS_URL_KEY, gasUrl);
-            else localStorage.removeItem(GAS_URL_KEY);
-            closeModal("schoolModal"); saveState(); renderAll(); showToast("Profil sekolah & koneksi API disimpan.", "success");
-        }
 
         /* =========================================================
            7. LAPORAN PBD LENGKAP & EKSPOR
