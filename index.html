@@ -1331,8 +1331,26 @@
             const seen = new Map();
             rows.forEach(r => {
                 const key = (r.kode && /^[A-E]\.\d+/i.test(r.kode)) ? r.kode.toUpperCase() : normalizeIndicatorKey(r.indikator || r.kode || r.id);
-                if (!seen.has(key)) seen.set(key, r);
-                else if (seen.get(key).skorIni === null && r.skorIni !== null) seen.set(key, r);
+                if (!seen.has(key)) {
+                    seen.set(key, { ...r });
+                } else {
+                    const existing = seen.get(key);
+                    if (existing.skorIni === null && r.skorIni !== null) existing.skorIni = r.skorIni;
+                    if (existing.skorLalu === null && r.skorLalu !== null) existing.skorLalu = r.skorLalu;
+                    if (existing.delta === null && r.delta !== null) existing.delta = r.delta;
+                    if (!String(existing.akarMasalah || "").trim() && String(r.akarMasalah || "").trim()) {
+                        existing.akarMasalah = r.akarMasalah;
+                    }
+                    if (!String(existing.kegiatanBenahi || "").trim() && String(r.kegiatanBenahi || "").trim()) {
+                        existing.kegiatanBenahi = r.kegiatanBenahi;
+                    }
+                    if (!String(existing.inspirasiBenahi || "").trim() && String(r.inspirasiBenahi || "").trim()) {
+                        existing.inspirasiBenahi = r.inspirasiBenahi;
+                    }
+                    if (!String(existing.kegiatanArkas || "").trim() && String(r.kegiatanArkas || "").trim()) {
+                        existing.kegiatanArkas = r.kegiatanArkas;
+                    }
+                }
             });
             return Array.from(seen.values());
         }
@@ -2183,76 +2201,184 @@
             const countSedang = uniqueRapor.filter(r => normalizeCapaian(r.capaian, r.skorIni) === "Sedang").length;
             const countKurang = uniqueRapor.filter(r => normalizeCapaian(r.capaian, r.skorIni) === "Kurang").length;
             const showAll = currentReportFilter === "ALL";
+            const logoUrl = "https://iili.io/FZvprnyj.png";
 
             const defaultPengantar = `Puji syukur kami panjatkan ke hadirat Tuhan Yang Maha Esa atas tersusunnya dokumen Laporan Perencanaan Berbasis Data (PBD) ${nm} Tahun Anggaran ${th}. Dokumen ini disusun sebagai acuan resmi dalam meningkatkan mutu layanan pendidikan berdasarkan hasil analisis Rapor Pendidikan, yang kemudian diterjemahkan ke dalam RKJP, RKJM, RKT, dan Rencana Kegiatan dan Anggaran Sekolah (ARKAS).`;
             const defaultKesimpulan = `Berdasarkan hasil analisis Rapor Pendidikan ${nm}, dari ${uniqueRapor.length} indikator unik terdapat ${countBaik} indikator berstatus Baik, ${countSedang} indikator berstatus Sedang, dan ${countKurang} indikator berstatus Kurang. Total rencana anggaran pada ARKAS sebesar ${formatRupiah(totalArkas)} dari Pagu Dana BOS ${formatRupiah(pagu)} (sisa pagu ${formatRupiah(sisaPagu)}). Seluruh program prioritas diharapkan dilaksanakan secara konsisten, transparan, dan akuntabel demi peningkatan kualitas pembelajaran peserta didik.`;
 
-            let html = `<div class="text-center border-b-2 border-slate-800 pb-4 space-y-1">
-                <h1 class="text-xl font-extrabold uppercase">LAPORAN ${showAll ? "PERENCANAAN BERBASIS DATA (PBD)" : currentReportFilter}</h1>
-                <p class="text-sm font-bold text-blue-800">${escapeHtml(nm)} (NPSN: ${escapeHtml(npsn)}) — TAHUN ${escapeHtml(th)}</p>
-                ${state.school.alamat ? `<p class="text-xs text-slate-500">${escapeHtml(state.school.alamat)}</p>` : ""}
-            </div>`;
+            let html = "";
 
             if (showAll) {
-                html += `<section class="space-y-3 avoid-break">
-                    <h2 class="text-base font-extrabold uppercase text-slate-900 border-b-2 border-blue-700 pb-1">KATA PENGANTAR</h2>
-                    <p class="text-xs leading-relaxed text-justify whitespace-pre-line">${escapeHtml(meta.kataPengantar || defaultPengantar)}</p>
-                </section>
-                <section class="space-y-3 avoid-break">
+                /* 1. HALAMAN COVER */
+                html += `<section class="cover-page text-center py-12 px-6 border-2 border-slate-800 rounded-xl space-y-6 avoid-break" style="page-break-after:always; text-align:center;">
+                    <div style="margin-top: 24px; margin-bottom: 16px;">
+                        <p class="text-xs font-bold uppercase tracking-widest text-slate-600">DOKUMEN PERENCANAAN RESMI SATUAN PENDIDIKAN</p>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold uppercase text-slate-900 mt-4 leading-tight">LAPORAN PERENCANAAN<br>BERBASIS DATA (PBD)</h1>
+                        <p class="text-sm font-semibold text-blue-800 mt-2">Analisis Rapor Pendidikan, RKJP, RKJM (${years[0]}–${years[3]}), RKT &amp; ARKAS</p>
+                    </div>
+                    <div style="margin: 36px auto; text-align:center;">
+                        <img src="${logoUrl}" alt="Logo ${escapeHtml(nm)}" style="width:140px; height:140px; object-fit:contain; margin:0 auto; display:block;" />
+                    </div>
+                    <div style="margin-top: 32px; space-y: 6px;">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Disusun Oleh:</p>
+                        <h2 class="text-xl font-extrabold uppercase text-slate-900 mt-1">${escapeHtml(nm)}</h2>
+                        <p class="text-xs font-bold text-slate-700 mt-1">NPSN: ${escapeHtml(npsn)}</p>
+                        ${state.school.alamat ? `<p class="text-xs text-slate-600 max-w-md mx-auto mt-1">${escapeHtml(state.school.alamat)}</p>` : ""}
+                    </div>
+                    <div style="margin-top: 48px; padding-top: 16px; border-top: 2px solid #1e293b;">
+                        <p class="text-sm font-extrabold uppercase tracking-wider text-slate-900">TAHUN ANGGARAN ${escapeHtml(th)}</p>
+                    </div>
+                </section>`;
+
+                /* 2. KATA PENGANTAR */
+                html += `<section class="report-page-break space-y-4 py-6 avoid-break" style="page-break-before:always;">
+                    <h2 class="text-lg font-extrabold uppercase text-center text-slate-900 border-b-2 border-slate-800 pb-2">KATA PENGANTAR</h2>
+                    <p class="text-xs leading-relaxed text-justify whitespace-pre-line mt-4">${escapeHtml(meta.kataPengantar || defaultPengantar)}</p>
+                    <div style="margin-top: 40px; text-align:right;" class="text-xs pt-6">
+                        <p>${escapeHtml(kota)}, ${escapeHtml(tanggal)}</p>
+                        <p class="font-semibold mt-1">Kepala Sekolah,</p>
+                        <div style="height:56px;"></div>
+                        <p class="font-bold underline">${escapeHtml(state.school.kepalaSekolah || "..............................")}</p>
+                    </div>
+                </section>`;
+
+                /* 3. DAFTAR ISI */
+                html += `<section class="report-page-break space-y-4 py-6 avoid-break" style="page-break-before:always;">
+                    <h2 class="text-lg font-extrabold uppercase text-center text-slate-900 border-b-2 border-slate-800 pb-2">DAFTAR ISI</h2>
+                    <table class="w-full text-xs border-collapse mt-4" style="width:100%; border-collapse:collapse;">
+                        <tbody>
+                            <tr><td class="py-1.5 font-bold" style="border:none; border-bottom:1px dotted #94a3b8; padding:6px 4px;">HALAMAN SAMPUL (COVER)</td><td class="py-1.5 text-right font-semibold" style="border:none; border-bottom:1px dotted #94a3b8; padding:6px 4px; width:40px; text-align:right;">i</td></tr>
+                            <tr><td class="py-1.5 font-bold" style="border:none; border-bottom:1px dotted #94a3b8; padding:6px 4px;">KATA PENGANTAR</td><td class="py-1.5 text-right font-semibold" style="border:none; border-bottom:1px dotted #94a3b8; padding:6px 4px; text-align:right;">ii</td></tr>
+                            <tr><td class="py-1.5 font-bold" style="border:none; border-bottom:1px dotted #94a3b8; padding:6px 4px;">DAFTAR ISI</td><td class="py-1.5 text-right font-semibold" style="border:none; border-bottom:1px dotted #94a3b8; padding:6px 4px; text-align:right;">iii</td></tr>
+                            <tr><td class="py-1.5 font-bold" style="border:none; border-bottom:1px dotted #94a3b8; padding:6px 4px;">BAB I. PENDAHULUAN</td><td class="py-1.5 text-right font-semibold" style="border:none; border-bottom:1px dotted #94a3b8; padding:6px 4px; text-align:right;">1</td></tr>
+                            <tr><td class="py-1.5 pl-6" style="border:none; border-bottom:1px dotted #cbd5e1; padding:4px 4px 4px 20px;">1.1 Latar Belakang &amp; 1.2 Tujuan</td><td class="py-1.5 text-right" style="border:none; border-bottom:1px dotted #cbd5e1; padding:4px; text-align:right;">1</td></tr>
+                            <tr><td class="py-1.5 pl-6" style="border:none; border-bottom:1px dotted #cbd5e1; padding:4px 4px 4px 20px;">1.3 Identitas Satuan Pendidikan</td><td class="py-1.5 text-right" style="border:none; border-bottom:1px dotted #cbd5e1; padding:4px; text-align:right;">1</td></tr>
+                            <tr><td class="py-1.5 font-bold" style="border:none; border-bottom:1px dotted #94a3b8; padding:6px 4px;">BAB II. ANALISIS RAPOR PENDIDIKAN</td><td class="py-1.5 text-right font-semibold" style="border:none; border-bottom:1px dotted #94a3b8; padding:6px 4px; text-align:right;">2</td></tr>
+                            <tr><td class="py-1.5 font-bold" style="border:none; border-bottom:1px dotted #94a3b8; padding:6px 4px;">BAB III. PERENCANAAN PROGRAM (RKJP, RKJM &amp; RKT)</td><td class="py-1.5 text-right font-semibold" style="border:none; border-bottom:1px dotted #94a3b8; padding:6px 4px; text-align:right;">3</td></tr>
+                            <tr><td class="py-1.5 pl-6" style="border:none; border-bottom:1px dotted #cbd5e1; padding:4px 4px 4px 20px;">3.1 Matriks RKJP (Jangka Pendek — 1 Tahun)</td><td class="py-1.5 text-right" style="border:none; border-bottom:1px dotted #cbd5e1; padding:4px; text-align:right;">3</td></tr>
+                            <tr><td class="py-1.5 pl-6" style="border:none; border-bottom:1px dotted #cbd5e1; padding:4px 4px 4px 20px;">3.2 Matriks RKJM (${years[0]}–${years[3]})</td><td class="py-1.5 text-right" style="border:none; border-bottom:1px dotted #cbd5e1; padding:4px; text-align:right;">4</td></tr>
+                            <tr><td class="py-1.5 pl-6" style="border:none; border-bottom:1px dotted #cbd5e1; padding:4px 4px 4px 20px;">3.3 Lembar Kerja RKT Tahun ${escapeHtml(th)}</td><td class="py-1.5 text-right" style="border:none; border-bottom:1px dotted #cbd5e1; padding:4px; text-align:right;">5</td></tr>
+                            <tr><td class="py-1.5 font-bold" style="border:none; border-bottom:1px dotted #94a3b8; padding:6px 4px;">BAB IV. RENCANA ANGGARAN ARKAS</td><td class="py-1.5 text-right font-semibold" style="border:none; border-bottom:1px dotted #94a3b8; padding:6px 4px; text-align:right;">6</td></tr>
+                            <tr><td class="py-1.5 font-bold" style="border:none; border-bottom:1px dotted #94a3b8; padding:6px 4px;">BAB V. PENUTUP &amp; LEMBAR PENGESAHAN</td><td class="py-1.5 text-right font-semibold" style="border:none; border-bottom:1px dotted #94a3b8; padding:6px 4px; text-align:right;">7</td></tr>
+                        </tbody>
+                    </table>
+                </section>`;
+
+                /* 4. BAB I PENDAHULUAN */
+                html += `<section class="report-page-break space-y-3 py-4 avoid-break" style="page-break-before:always;">
                     <h2 class="text-base font-extrabold uppercase text-slate-900 border-b-2 border-blue-700 pb-1">BAB I. PENDAHULUAN</h2>
                     <div class="space-y-2 text-xs leading-relaxed text-justify">
                         <p><strong>1.1 Latar Belakang:</strong> Perencanaan Berbasis Data (PBD) merupakan proses pemanfaatan data Rapor Pendidikan oleh satuan pendidikan untuk melakukan identifikasi masalah, refleksi akar masalah, dan perumusan kegiatan benahi yang tepat sasaran dalam rangka peningkatan mutu pembelajaran.</p>
                         <p><strong>1.2 Tujuan:</strong> Menyajikan hasil analisis capaian indikator mutu ${escapeHtml(nm)} Tahun ${escapeHtml(th)} serta merumuskan rencana program jangka pendek (RKJP), jangka menengah (RKJM ${years[0]}–${years[3]}), tahunan (RKT), dan penganggaran Dana BOSP melalui ARKAS.</p>
                         <p><strong>1.3 Identitas Satuan Pendidikan:</strong> Nama Sekolah: <strong>${escapeHtml(nm)}</strong> | NPSN: <strong>${escapeHtml(npsn)}</strong> | Tahun Anggaran: <strong>${escapeHtml(th)}</strong> | Pagu Dana BOS: <strong>${formatRupiah(pagu)}</strong>.</p>
                     </div>
-                </section>
-                <section class="space-y-2">
+                </section>`;
+
+                /* 5. BAB II ANALISIS RAPOR PENDIDIKAN */
+                html += `<section class="report-page-break space-y-2 py-4" style="page-break-before:always;">
                     <h2 class="text-base font-extrabold uppercase text-slate-900 border-b-2 border-blue-700 pb-1">BAB II. ANALISIS RAPOR PENDIDIKAN</h2>
                     <p class="text-xs text-slate-700">Ringkasan capaian indikator unik: <strong>${countBaik} Baik</strong>, <strong>${countSedang} Sedang</strong>, dan <strong>${countKurang} Kurang</strong> (total ${uniqueRapor.length} indikator).</p>
                     <table class="w-full border-collapse text-[11px]">
                         <thead><tr class="bg-slate-100"><th class="border p-2">No</th><th class="border p-2">Indikator</th><th class="border p-2 text-center">Skor</th><th class="border p-2 text-center">Capaian</th><th class="border p-2">Akar Masalah</th></tr></thead>
-                        <tbody>${uniqueRapor.length ? uniqueRapor.map((r, i) => `<tr><td class="border p-2 text-center">${i + 1}</td><td class="border p-2">${escapeHtml(r.kode ? `${r.kode} - ${r.indikator}` : r.indikator)}</td><td class="border p-2 text-center font-bold">${formatScoreText(r.skorIni)}</td><td class="border p-2 text-center">${escapeHtml(normalizeCapaian(r.capaian, r.skorIni))}</td><td class="border p-2">${escapeHtml(r.akarMasalah || "-")}</td></tr>`).join("") : `<tr><td colspan="5" class="border p-3 text-center text-slate-400">Belum ada data Rapor Pendidikan.</td></tr>`}</tbody>
+                        <tbody>${uniqueRapor.length ? uniqueRapor.map((r, i) => {
+                            let akar = String(r.akarMasalah || "").trim();
+                            if (!akar) {
+                                const indKey = normalizeIndicatorKey(r.indikator);
+                                const matchRapor = state.raporData.find(x => String(x.akarMasalah || "").trim() && (
+                                    (r.kode && x.kode && r.kode.toUpperCase() === x.kode.toUpperCase()) ||
+                                    normalizeIndicatorKey(x.indikator).includes(indKey) ||
+                                    indKey.includes(normalizeIndicatorKey(x.indikator))
+                                ));
+                                const matchPlan = [...state.rktData, ...state.rkjmData, ...state.rkjpData].find(x => String(x.akarMasalah || "").trim() && (
+                                    normalizeIndicatorKey(x.identifikasi || x.indikator || "").includes(indKey) ||
+                                    indKey.includes(normalizeIndicatorKey(x.identifikasi || x.indikator || ""))
+                                ));
+                                akar = (matchRapor && matchRapor.akarMasalah) || (matchPlan && matchPlan.akarMasalah) || "-";
+                            }
+                            return `<tr><td class="border p-2 text-center">${i + 1}</td><td class="border p-2">${escapeHtml(r.kode ? `${r.kode} - ${r.indikator}` : r.indikator)}</td><td class="border p-2 text-center font-bold">${formatScoreText(r.skorIni)}</td><td class="border p-2 text-center">${escapeHtml(normalizeCapaian(r.capaian, r.skorIni))}</td><td class="border p-2">${escapeHtml(akar)}</td></tr>`;
+                        }).join("") : `<tr><td colspan="5" class="border p-3 text-center text-slate-400">Belum ada data Rapor Pendidikan.</td></tr>`}</tbody>
                     </table>
                 </section>
-                <div class="pt-2"><h2 class="text-base font-extrabold uppercase text-slate-900 border-b-2 border-blue-700 pb-1">BAB III. PERENCANAAN PROGRAM (RKJP, RKJM &amp; RKT)</h2></div>`;
+                <div class="report-page-break pt-2" style="page-break-before:always;"><h2 class="text-base font-extrabold uppercase text-slate-900 border-b-2 border-blue-700 pb-1">BAB III. PERENCANAAN PROGRAM (RKJP, RKJM &amp; RKT)</h2></div>`;
+            } else {
+                html += `<div class="text-center border-b-2 border-slate-800 pb-4 space-y-1">
+                    <img src="${logoUrl}" alt="Logo" style="width:64px; height:64px; object-fit:contain; margin:0 auto 8px auto; display:block;" />
+                    <h1 class="text-xl font-extrabold uppercase">LAPORAN ${currentReportFilter}</h1>
+                    <p class="text-sm font-bold text-blue-800">${escapeHtml(nm)} (NPSN: ${escapeHtml(npsn)}) — TAHUN ${escapeHtml(th)}</p>
+                    ${state.school.alamat ? `<p class="text-xs text-slate-500">${escapeHtml(state.school.alamat)}</p>` : ""}
+                </div>`;
             }
 
             if (showAll || currentReportFilter === "RKJP") {
                 const rows = state.rkjpData.length ? state.rkjpData.map((r, i) => `<tr><td class="border p-2 text-center">${i + 1}</td><td class="border p-2">${escapeHtml(r.indikator)}</td><td class="border p-2">${escapeHtml(r.akarMasalah)}</td><td class="border p-2">${escapeHtml(r.program)}</td><td class="border p-2 text-center">${escapeHtml(r.targetP2 || r.targetP1 || "-")}</td><td class="border p-2 text-right">${formatRupiah(r.estimasiBiaya)}</td></tr>`).join("") : `<tr><td colspan="6" class="border p-3 text-center text-slate-400">Belum ada data RKJP.</td></tr>`;
-                html += `<section class="space-y-2"><h3 class="font-bold uppercase border-b pb-1">${showAll ? "3.1 " : ""}MATRIKS RKJP (JANGKA PENDEK — TAHUN ${escapeHtml(th)})</h3><table class="w-full border-collapse text-[11px]"><thead><tr class="bg-slate-100"><th class="border p-2">No</th><th class="border p-2">Indikator</th><th class="border p-2">Akar Masalah</th><th class="border p-2">Program Jangka Pendek</th><th class="border p-2">Target Akhir Th</th><th class="border p-2 text-right">Est. Biaya</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+                html += `<section class="space-y-2 py-2"><h3 class="font-bold uppercase border-b pb-1">${showAll ? "3.1 " : ""}MATRIKS RKJP (JANGKA PENDEK — TAHUN ${escapeHtml(th)})</h3><table class="w-full border-collapse text-[11px]"><thead><tr class="bg-slate-100"><th class="border p-2">No</th><th class="border p-2">Indikator</th><th class="border p-2">Akar Masalah</th><th class="border p-2">Program Jangka Pendek</th><th class="border p-2">Target Akhir Th</th><th class="border p-2 text-right">Est. Biaya</th></tr></thead><tbody>${rows}</tbody></table></section>`;
             }
             if (showAll || currentReportFilter === "RKJM") {
                 const rows = state.rkjmData.length ? state.rkjmData.map((r, i) => `<tr><td class="border p-2 text-center">${i + 1}</td><td class="border p-2">${escapeHtml(r.indikator)}</td><td class="border p-2">${escapeHtml(r.akarMasalah)}</td><td class="border p-2">${escapeHtml(r.program)}</td><td class="border p-2 text-center">${escapeHtml(r.target4)}</td><td class="border p-2 text-right">${formatRupiah(r.estimasiBiaya)}</td></tr>`).join("") : `<tr><td colspan="6" class="border p-3 text-center text-slate-400">Belum ada data RKJM.</td></tr>`;
-                html += `<section class="space-y-2"><h3 class="font-bold uppercase border-b pb-1">${showAll ? "3.2 " : ""}MATRIKS RKJM (${years[0]}–${years[3]})</h3><table class="w-full border-collapse text-[11px]"><thead><tr class="bg-slate-100"><th class="border p-2">No</th><th class="border p-2">Indikator</th><th class="border p-2">Akar Masalah</th><th class="border p-2">Program Benahi</th><th class="border p-2">Target ${years[3]}</th><th class="border p-2 text-right">Est. Biaya</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+                html += `<section class="space-y-2 py-2"><h3 class="font-bold uppercase border-b pb-1">${showAll ? "3.2 " : ""}MATRIKS RKJM (${years[0]}–${years[3]})</h3><table class="w-full border-collapse text-[11px]"><thead><tr class="bg-slate-100"><th class="border p-2">No</th><th class="border p-2">Indikator</th><th class="border p-2">Akar Masalah</th><th class="border p-2">Program Benahi</th><th class="border p-2">Target ${years[3]}</th><th class="border p-2 text-right">Est. Biaya</th></tr></thead><tbody>${rows}</tbody></table></section>`;
             }
             if (showAll || currentReportFilter === "RKT") {
                 const rows = state.rktData.length ? state.rktData.map((r, i) => `<tr><td class="border p-2 text-center">${i + 1}</td><td class="border p-2">${escapeHtml(r.identifikasi)}</td><td class="border p-2">${escapeHtml(r.akarMasalah)}</td><td class="border p-2">${escapeHtml(r.kegiatanBenahi)}</td><td class="border p-2">${escapeHtml(r.implementasi)}</td><td class="border p-2 text-center">${escapeHtml(r.butuhBiaya)}</td></tr>`).join("") : `<tr><td colspan="6" class="border p-3 text-center text-slate-400">Belum ada data RKT.</td></tr>`;
-                html += `<section class="space-y-2"><h3 class="font-bold uppercase border-b pb-1">${showAll ? "3.3 " : ""}LEMBAR KERJA RKT TAHUN ${escapeHtml(th)}</h3><table class="w-full border-collapse text-[11px]"><thead><tr class="bg-slate-100"><th class="border p-2">No</th><th class="border p-2">Identifikasi</th><th class="border p-2">Akar Masalah</th><th class="border p-2">Kegiatan Benahi</th><th class="border p-2">Implementasi</th><th class="border p-2">Biaya?</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+                html += `<section class="space-y-2 py-2"><h3 class="font-bold uppercase border-b pb-1">${showAll ? "3.3 " : ""}LEMBAR KERJA RKT TAHUN ${escapeHtml(th)}</h3><table class="w-full border-collapse text-[11px]"><thead><tr class="bg-slate-100"><th class="border p-2">No</th><th class="border p-2">Identifikasi</th><th class="border p-2">Akar Masalah</th><th class="border p-2">Kegiatan Benahi</th><th class="border p-2">Implementasi</th><th class="border p-2">Biaya?</th></tr></thead><tbody>${rows}</tbody></table></section>`;
             }
             if (showAll || currentReportFilter === "ARKAS") {
                 const rows = state.arkasData.length ? state.arkasData.map((a, i) => `<tr><td class="border p-2 text-center">${i + 1}</td><td class="border p-2">${escapeHtml(a.kegiatanArkas)}</td><td class="border p-2">${escapeHtml(a.uraian)}</td><td class="border p-2 text-center">${escapeHtml(a.bulan)}</td><td class="border p-2 text-center">${a.jumlah} ${escapeHtml(a.satuan)}</td><td class="border p-2 text-right">${formatRupiah((Number(a.jumlah) || 0) * (Number(a.hargaSatuan) || 0))}</td></tr>`).join("") : `<tr><td colspan="6" class="border p-3 text-center text-slate-400">Belum ada data ARKAS.</td></tr>`;
-                html += `<section class="space-y-2"><h2 class="${showAll ? "text-base font-extrabold uppercase text-slate-900 border-b-2 border-blue-700 pb-1" : "font-bold uppercase border-b pb-1"}">${showAll ? "BAB IV. " : ""}RENCANA ANGGARAN ARKAS (${formatRupiah(totalArkas)} / Pagu ${formatRupiah(pagu)})</h2><table class="w-full border-collapse text-[11px]"><thead><tr class="bg-slate-100"><th class="border p-2">No</th><th class="border p-2">Kegiatan ARKAS</th><th class="border p-2">Uraian</th><th class="border p-2">Bulan</th><th class="border p-2">Volume</th><th class="border p-2 text-right">Total</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+                html += `<section class="${showAll ? "report-page-break " : ""}space-y-2 py-4" style="${showAll ? "page-break-before:always;" : ""}"><h2 class="${showAll ? "text-base font-extrabold uppercase text-slate-900 border-b-2 border-blue-700 pb-1" : "font-bold uppercase border-b pb-1"}">${showAll ? "BAB IV. " : ""}RENCANA ANGGARAN ARKAS (${formatRupiah(totalArkas)} / Pagu ${formatRupiah(pagu)})</h2><table class="w-full border-collapse text-[11px]"><thead><tr class="bg-slate-100"><th class="border p-2">No</th><th class="border p-2">Kegiatan ARKAS</th><th class="border p-2">Uraian</th><th class="border p-2">Bulan</th><th class="border p-2">Volume</th><th class="border p-2 text-right">Total</th></tr></thead><tbody>${rows}</tbody></table></section>`;
             }
             if (showAll) {
-                html += `<section class="space-y-3 avoid-break">
+                html += `<section class="report-page-break space-y-3 py-4 avoid-break" style="page-break-before:always;">
                     <h2 class="text-base font-extrabold uppercase text-slate-900 border-b-2 border-blue-700 pb-1">BAB V. PENUTUP</h2>
                     <p class="text-xs leading-relaxed text-justify whitespace-pre-line">${escapeHtml(meta.kesimpulan || defaultKesimpulan)}</p>
                 </section>`;
             }
             html += `<div class="pt-6 avoid-break">
                 <p class="text-xs text-right mb-4">${escapeHtml(kota)}, ${escapeHtml(tanggal)}</p>
-                <div class="grid grid-cols-3 gap-6 text-center text-xs">
-                    <div><p>Menyetujui,</p><p class="font-semibold">Ketua Komite</p><div class="h-14"></div><p class="font-bold underline">${escapeHtml(state.school.komite || "......................")}</p></div>
-                    <div><p>Mengesahkan,</p><p class="font-semibold">Kepala Sekolah</p><div class="h-14"></div><p class="font-bold underline">${escapeHtml(state.school.kepalaSekolah || "......................")}</p></div>
-                    <div><p>Disusun oleh,</p><p class="font-semibold">Bendahara BOS</p><div class="h-14"></div><p class="font-bold underline">${escapeHtml(state.school.bendahara || "......................")}</p></div>
-                </div>
+                <table class="w-full text-center text-xs" style="width:100%; border:none; border-collapse:collapse;">
+                    <tr>
+                        <td style="width:33%; border:none; text-align:center; padding:4px;">
+                            <p>Menyetujui,</p><p class="font-semibold">Ketua Komite</p><div style="height:56px;"></div><p class="font-bold underline">${escapeHtml(state.school.komite || "......................")}</p>
+                        </td>
+                        <td style="width:33%; border:none; text-align:center; padding:4px;">
+                            <p>Mengesahkan,</p><p class="font-semibold">Kepala Sekolah</p><div style="height:56px;"></div><p class="font-bold underline">${escapeHtml(state.school.kepalaSekolah || "......................")}</p>
+                        </td>
+                        <td style="width:33%; border:none; text-align:center; padding:4px;">
+                            <p>Disusun oleh,</p><p class="font-semibold">Bendahara BOS</p><div style="height:56px;"></div><p class="font-bold underline">${escapeHtml(state.school.bendahara || "......................")}</p>
+                        </td>
+                    </tr>
+                </table>
             </div>`;
             paper.innerHTML = html;
         }
         function exportLaporanPbdToWord() {
             const p = document.getElementById("laporanDocumentPaper"); if (!p) return;
-            const blob = new Blob(["\ufeff", `<html><head><meta charset="utf-8"><style>body{font-family:Calibri,Arial;font-size:10.5pt;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #64748b;padding:5px;}</style></head><body>${p.innerHTML}</body></html>`], { type: "application/msword" });
-            const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `Laporan_${currentReportFilter}_${(state.school.nama || "Sekolah").replace(/\s+/g, "_")}.doc`; a.click();
+            const docHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="utf-8">
+<title>Laporan ${currentReportFilter}</title>
+<style>
+  @page { size: A4; margin: 2.2cm 2.0cm 2.2cm 2.2cm; }
+  body { font-family: Calibri, Arial, sans-serif; font-size: 10.5pt; color: #0f172a; line-height: 1.45; }
+  h1 { font-size: 18pt; margin: 6pt 0; }
+  h2 { font-size: 13pt; margin: 12pt 0 6pt 0; border-bottom: 1.5pt solid #1d4ed8; padding-bottom: 3pt; }
+  h3 { font-size: 11pt; margin: 10pt 0 4pt 0; }
+  p { margin: 4pt 0; }
+  table { width: 100%; border-collapse: collapse; margin-top: 6pt; margin-bottom: 10pt; font-size: 9.5pt; }
+  th, td { border: 1px solid #64748b; padding: 5pt 6pt; vertical-align: top; }
+  th { background-color: #f1f5f9; font-weight: bold; }
+  img { display: block; margin: 0 auto; }
+  .report-page-break { page-break-before: always; }
+  .cover-page { page-break-after: always; text-align: center; padding: 20pt 12pt; border: 1.5pt solid #1e293b; }
+</style>
+</head>
+<body>${p.innerHTML}</body>
+</html>`;
+            const blob = new Blob(["\ufeff", docHtml], { type: "application/msword;charset=utf-8" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = `Laporan_${currentReportFilter}_${(state.school.nama || "Sekolah").replace(/\s+/g, "_")}.doc`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
             showToast("Dokumen Word berhasil diunduh.", "success");
         }
 
